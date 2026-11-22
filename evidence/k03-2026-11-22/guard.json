@@ -1,0 +1,8 @@
+{
+ "predeclared_sha256": "c898c61228157fce2c670c3067390424048395e27e8d3987e68f8869b23808ea",
+ "instrument": "field response: chi_prime = d<cos theta>/dh",
+ "raised": true,
+ "message": "daido predicts gamma_prime for 'fluctuation: chi = N*Var_t(r)'; hong predicts gamma_prime for 'fluctuation: chi = N*Var_t(r)' \u2014 but this bench measures 'field response: chi_prime = d<cos theta>/dh'. These are different quantities and no amount of precision on one is evidence about the other \u2014 a number landing near the prediction here would be a coincidence read as a confirmation, which is worse than measuring nothing",
+ "pass": true,
+ "wall_seconds": 1.1920928955078125e-05
+}

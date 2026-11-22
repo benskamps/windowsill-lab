@@ -1,0 +1,163 @@
+{
+ "predeclared_sha256": "c898c61228157fce2c670c3067390424048395e27e8d3987e68f8869b23808ea",
+ "controls": {
+  "pipeline_positive": true,
+  "pipeline_negative": true,
+  "guard_refuses": true,
+  "response_columns_in_band": true,
+  "response_branches_match_theory": true,
+  "clip_control": "partly VOID",
+  "fluct_known_answer_K0": true
+ },
+ "positive_control_response": {
+  "columns": [
+   {
+    "branch": "below",
+    "eps": 0.20158736798317975,
+    "chi": 4.711285518876501,
+    "chi_th": 4.960628287400621,
+    "ratio": 0.9497356475675833,
+    "in_band": true
+   },
+   {
+    "branch": "below",
+    "eps": 0.32,
+    "chi": 3.073898082907481,
+    "chi_th": 3.1249999999999996,
+    "ratio": 0.9836473865303941,
+    "in_band": true
+   },
+   {
+    "branch": "above",
+    "eps": 0.03174802103936399,
+    "chi": 12.828332513495155,
+    "chi_th": 15.264398673448083,
+    "ratio": 0.840408638946886,
+    "in_band": true
+   },
+   {
+    "branch": "above",
+    "eps": 0.05039684199579492,
+    "chi": 8.187202562325139,
+    "chi_th": 9.445246004310583,
+    "ratio": 0.8668067045144929,
+    "in_band": true
+   },
+   {
+    "branch": "above",
+    "eps": 0.08000000000000003,
+    "chi": 5.166477824286194,
+    "chi_th": 5.787037037037031,
+    "ratio": 0.8927673680366554,
+    "in_band": true
+   },
+   {
+    "branch": "above",
+    "eps": 0.12699208415745597,
+    "chi": 3.1338308730970814,
+    "chi_th": 3.493594441583845,
+    "ratio": 0.8970219427290873,
+    "in_band": true
+   },
+   {
+    "branch": "above",
+    "eps": 0.20158736798317975,
+    "chi": 1.8818273987128114,
+    "chi_th": 2.064197918344821,
+    "ratio": 0.9116506619780705,
+    "in_band": true
+   },
+   {
+    "branch": "above",
+    "eps": 0.32,
+    "chi": 1.089385602512632,
+    "chi_th": 1.1837121212121209,
+    "ratio": 0.9203129570026718,
+    "in_band": true
+   }
+  ],
+  "branches": {
+   "below": {
+    "measured": false,
+    "reason": "only 2 column(s) passed the linearity gate (need 4) \u2014 the measurement did not happen on this branch"
+   },
+   "above": {
+    "measured": true,
+    "gamma": 1.066015620597249,
+    "err": 0.019469574503051288,
+    "gamma_th_eff": 1.1037444384653787,
+    "tol": 0.1,
+    "pass": true
+   }
+  }
+ },
+ "clip_control": [
+  {
+   "K": 0.92,
+   "status": "VOID",
+   "reasons": [
+    "nonlinear-secants",
+    "nonlinear-secants"
+   ]
+  },
+  {
+   "K": 0.6799999999999999,
+   "status": "VOID",
+   "reasons": [
+    "nonlinear-secants",
+    "nonlinear-secants"
+   ]
+  },
+  {
+   "K": 1.08,
+   "ratio_100_over_40": 1.0024813752699135,
+   "status": "pass"
+  },
+  {
+   "K": 1.32,
+   "ratio_100_over_40": 1.0003341261963652,
+   "status": "pass"
+  }
+ ],
+ "fluct_K0": {
+  "K": 0.0,
+  "eps": null,
+  "branch": "zero",
+  "N_r2": 1.0254130381409767,
+  "N_var_r": 0.2249407856810031,
+  "r_mean": 0.020005902284825516
+ },
+ "fluct_fits": {
+  "below:N_r2": {
+   "gamma": 0.12754701246311392,
+   "err": 0.018760567179452913,
+   "r2": 0.9023856773794029,
+   "reason": null
+  },
+  "below:N_var_r": {
+   "gamma": 0.13433149430215371,
+   "err": 0.01835736014447442,
+   "r2": 0.9145985440492577,
+   "reason": null
+  },
+  "above:N_r2": {
+   "gamma": -0.9050270075218176,
+   "err": 0.01278568161714036,
+   "r2": 0.9990030772136348,
+   "reason": null
+  },
+  "above:N_var_r": {
+   "gamma": 0.13094043745612818,
+   "err": 0.016760408016796253,
+   "r2": 0.924282489156997,
+   "reason": null
+  }
+ },
+ "response_verdict": "INCONCLUSIVE: below branch unmeasured",
+ "daido_vs_hong": "NOT ADJUDICATED by this instrument under any outcome: both published pairs are fluctuation exponents and this bench measures field response",
+ "check_k03": {
+  "ok": false,
+  "detail": "below branch: only 2 column(s) survived the linearity gate \u2014 the measurement did not happen (an honest refusal, not a defect in this receipt)"
+ },
+ "wall_seconds": 0.001264333724975586
+}
