@@ -525,28 +525,28 @@
     }
   ],
   "total": 41,
-  "last_run": "2026-11-29T02:00:06.449038+00:00",
-  "runs": 108,
-  "temp_c": 89.4,
+  "last_run": "2026-11-29T08:00:09.093173+00:00",
+  "runs": 109,
+  "temp_c": 88.2,
   "latest_report": {
-    "date": "2026-11-28",
+    "date": "2026-11-29",
     "milestone": "C03",
     "verdict": "verified",
-    "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.062s [in-reach]",
+    "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.036s [in-reach]",
     "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/latest.html",
-    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-28-2100-c03.json",
+    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-29-0300-c03.json",
     "machine": "linux-rocm",
-    "at": "2026-11-29T02:00:06.449038+00:00",
-    "group_count": 2,
+    "at": "2026-11-29T08:00:09.093173+00:00",
+    "group_count": 3,
     "group_first_date": "2026-11-28",
     "group_machines": [
       "linux-rocm"
     ]
   },
   "archive_url": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html",
-  "updated": "2026-11-29T02:09:58.461040+00:00",
+  "updated": "2026-11-29T08:10:02.941426+00:00",
   "provenance": {
-    "code_sha": "182d508",
+    "code_sha": "5f9a073",
     "env": "python 3.14.4 \u00b7 linux",
     "deps": {
       "torch": "2.10.0.dev20251031+rocm6.4",
@@ -556,15 +556,15 @@
   },
   "reports": [
     {
-      "date": "2026-11-28",
+      "date": "2026-11-29",
       "milestone": "C03",
       "verdict": "verified",
-      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.062s [in-reach]",
-      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-28-2100-c03",
-      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-28-2100-c03.json",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.036s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-29-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-29-0300-c03.json",
       "machine": "linux-rocm",
-      "at": "2026-11-29T02:00:06.449038+00:00",
-      "group_count": 2,
+      "at": "2026-11-29T08:00:09.093173+00:00",
+      "group_count": 3,
       "group_first_date": "2026-11-28",
       "group_machines": [
         "linux-rocm"
@@ -3067,11 +3067,11 @@
     }
   ],
   "turns": {
-    "count": 346,
-    "today": 4,
+    "count": 347,
+    "today": 1,
     "last_by_machine": {
       "windows-cuda": "2026-09-09T16:32:20.064436+00:00",
-      "linux-rocm": "2026-11-29T02:00:06.449038+00:00"
+      "linux-rocm": "2026-11-29T08:00:09.093173+00:00"
     },
     "expected_interval_h": 3
   },
@@ -3089,7 +3089,7 @@
     "linux-rocm": {
       "status": "error",
       "detail": "pytest did not finish inside 3600s \u2014 recorded as an error, not a pass",
-      "at": "2026-11-28T03:14:19.954324+00:00",
+      "at": "2026-11-29T03:15:02.426351+00:00",
       "machine": "linux-rocm",
       "passed": null,
       "failed": null,
@@ -3167,7 +3167,7 @@
     "why_now": "Every unknown in the catalogue has been priced and none attempted. Pricing is the half this box is good at and the half that cannot produce a result.",
     "set_on": "2026-08-24",
     "deadline": "2026-09-24",
-    "days_remaining": -65,
+    "days_remaining": -66,
     "state": "MET",
     "conditions": {
       "every_track_charted": true,
