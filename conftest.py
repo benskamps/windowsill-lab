@@ -19,3 +19,34 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _prereg_registry_off():
+    """Planner v4: `lab next` consults the LIVE pre-registration registry
+    (curriculum.PREREG_RUNS) against the receipts dir it is pointed at. Every
+    scheduler test that builds its own tmp receipts dir would otherwise see a
+    real registered prereg as "due" (its graded receipt is not in the fixture)
+    and pick it instead of what the test is about. Pinned off suite-wide; the
+    tests about preregs (tests/test_planner_v4.py) re-enable it explicitly.
+
+    A private MonkeyPatch, not the shared `monkeypatch` fixture: requesting the
+    shared one from an autouse fixture reorders teardown for every test.
+    """
+    # curriculum is stdlib-only, so importing it here is cheap and pulls in no
+    # engine; patching the pure function covers every caller, including a
+    # test that imports lab.cli lazily.
+    try:
+        from lab import curriculum
+    except Exception:  # noqa: BLE001 — never let the pin break collection
+        yield
+        return
+    mp = pytest.MonkeyPatch()
+    mp.setattr(curriculum, "prereg_due", lambda *_a, **_k: [])
+    try:
+        yield
+    finally:
+        mp.undo()
