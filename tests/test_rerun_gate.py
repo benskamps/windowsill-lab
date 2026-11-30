@@ -228,3 +228,26 @@ def test_next_dispatches_a_due_prereg_without_the_seed(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "would run `lab m05-hex`" in out and "nothing to run" not in out
     assert "ignored unsupported scheduler option(s): --seed" in out
+
+
+def test_a_honeycomb_receipt_never_gates_the_triangular_run(tmp_path):
+    """`lab m05-hex` commits under the `m05` slug. The triangular run is gated
+    by its OWN newest receipt, never by a newer honeycomb one."""
+    receipts = tmp_path / "receipts"
+    env = rerun_gate.current_environment()
+    _write(receipts, "2026-11-01-0300-m05",
+           _receipt(experiment="M05-triangular", generated_at="2026-11-01T08:00:00+00:00",
+                    provenance={"python": "3.13.14"}))
+    _write(receipts, "2026-11-30-1500-m05",
+           _receipt(experiment="M05-hexagonal", generated_at="2026-11-30T20:00:00+00:00"))
+    assert rerun_gate.unchanged_since_last_run(
+        ["M05"], curriculum.RUNNERS, receipts, env) == {}
+    # Control, the other way round: an unchanged triangular receipt still gates
+    # M05 even though a newer honeycomb receipt has changed.
+    _write(receipts, "2026-11-01-0300-m05",
+           _receipt(experiment="M05-triangular", generated_at="2026-11-01T08:00:00+00:00"))
+    _write(receipts, "2026-11-30-1500-m05",
+           _receipt(experiment="M05-hexagonal", generated_at="2026-11-30T20:00:00+00:00",
+                    provenance={"python": "3.13.14"}))
+    assert "M05" in rerun_gate.unchanged_since_last_run(
+        ["M05"], curriculum.RUNNERS, receipts, env)

@@ -180,14 +180,30 @@ def current_environment() -> dict:
 
 # ── receipts ─────────────────────────────────────────────────────────────────
 
-def newest_receipts(receipts_dir: Path) -> dict[tuple[str, str | None], tuple[str, dict]]:
-    """``{(mid, input_or_None): (generated_at, receipt)}`` — newest per key.
+def _other_command(subcommand: str) -> str | None:
+    """The receipt-key form of a subcommand: ``None`` for a slug's own
+    command, the subcommand itself when it is a second entrypoint that commits
+    under another milestone's slug (``render._RERUN_SUBCOMMAND``)."""
+    from . import render
+    return subcommand if subcommand in render._RERUN_SUBCOMMAND.values() else None
 
-    Keyed by input only for the milestones ``_multi_target_inputs`` names.
+
+def newest_receipts(
+    receipts_dir: Path,
+) -> dict[tuple[str, str | None, str | None], tuple[str, dict]]:
+    """``{(mid, input_or_None, other_command_or_None): (generated_at, receipt)}``
+    — newest per key.
+
+    Keyed by input only for the milestones ``_multi_target_inputs`` names. One
+    slug can front two commands: ``lab m05-hex`` commits under ``m05``, so a
+    honeycomb receipt keyed by slug alone would gate the triangular run on a
+    run it never made. The receipt's ``experiment`` tag, read through the same
+    map ``render`` uses to write its rerun command, keeps them apart.
     """
     from . import publish as publish_mod
+    from . import render
     multi = _multi_target_inputs()
-    newest: dict[tuple[str, str | None], tuple[str, dict]] = {}
+    newest: dict[tuple[str, str | None, str | None], tuple[str, dict]] = {}
     date_glob = "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]"
     for path in sorted(receipts_dir.glob(f"run-{date_glob}-*.json")):
         _date, _turn, slug = publish_mod._split_receipt_stem(path.stem[len("run-"):])
@@ -208,7 +224,7 @@ def newest_receipts(receipts_dir: Path) -> dict[tuple[str, str | None], tuple[st
             key_input = data.get(multi[mid][0])
             if not isinstance(key_input, str):
                 continue
-        key = (mid, key_input)
+        key = (mid, key_input, render._RERUN_SUBCOMMAND.get(str(data.get("experiment"))))
         if key not in newest or stamp > newest[key][0]:
             newest[key] = (stamp, data)
     return newest
@@ -271,9 +287,10 @@ def unchanged_since_last_run(
             closures[sub] = code_closure(sub)
         files = closures[sub]
         inputs = multi[mid][1] if mid in multi else (None,)
+        command = _other_command(sub)
         stamps: list[str] = []
         for key_input in inputs:
-            hit = newest.get((mid, key_input))
+            hit = newest.get((mid, key_input, command))
             if hit is None or why_changed(hit[1], files, env) is not None:
                 break
             stamps.append(hit[0][:10])
@@ -299,8 +316,9 @@ def next_input(mid: str, subcommand: str, receipts_dir: Path,
     env = dict(env) if env is not None else current_environment()
     newest = newest_receipts(receipts_dir)
     files = code_closure(subcommand)
+    command = _other_command(subcommand)
     for key_input in multi[mid][1]:
-        hit = newest.get((mid, key_input))
+        hit = newest.get((mid, key_input, command))
         if hit is None or why_changed(hit[1], files, env) is not None:
             return key_input
     return None
