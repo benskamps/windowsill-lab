@@ -422,8 +422,13 @@ def settle_receipt(receipt_path: Path, ok: bool | None,
     recomputes the block from the committed receipts alone and goes red. Its
     dossiers travel with it for the same reason.
 
-    Cost, eyes open: ``already_searched()`` globs the same directory, so a
-    quarantined run's targets become eligible for a later slice again.
+    No hole, measured: this note used to warn that ``already_searched()`` globs
+    the same directory, so a quarantined run's targets become eligible again.
+    There is no ``already_searched()``; ``prior_targets()`` also reads every
+    checkpoint in LAB_HOME, and the checkpoint stays put when its receipt is
+    filed, so its targets stay excluded
+    (tests/test_hunt_never_reruns.py::test_a_quarantined_receipt_leaves_no_hole).
+    The hole reopens only if a checkpoint is deleted by hand.
 
     ``tally=False`` files the receipt without counting a grade failure, for the
     one caller that withholds a receipt the GRADE never touched (the pot refresh

@@ -41,7 +41,10 @@ import sys
 from pathlib import Path
 
 root = Path.cwd()
-Path(os.environ["STUB_RAN_MARKER"]).write_text("ran", encoding="utf-8")
+# The marker carries the runner's argv, so a test can see WHICH sector the
+# wrapper dispatched (THE LANE RULE), not only that it dispatched one.
+Path(os.environ["STUB_RAN_MARKER"]).write_text(" ".join(sys.argv[1:]),
+                                               encoding="utf-8")
 
 if os.environ.get("STUB_NO_RECEIPT"):
     # The soft-minutes budget stopped the search cleanly mid-slice. The runner
@@ -128,7 +131,8 @@ class Slot:
         self.ran_marker = tmp_path / "runner-ran"
 
     def run(self, receipt, grade="True", dossier=None, crash_after_receipt=False,
-            trailing_lines=0, exit_code=0, no_receipt=False, budget_wall=False):
+            trailing_lines=0, exit_code=0, no_receipt=False, budget_wall=False,
+            extra_env=None):
         self.ran_marker.unlink(missing_ok=True)
         env = {
             "PATH": shim_path(self.bash, self.tmp_path),
@@ -152,10 +156,18 @@ class Slot:
             env["STUB_NO_RECEIPT"] = "1"
         if budget_wall:
             env["STUB_BUDGET_WALL"] = "1"
+        if extra_env:
+            env.update(extra_env)
         return subprocess.run([self.bash, str(SLOT_SH)], env=env,
                               capture_output=True, text=True, timeout=300)
 
     # -- observations the production incidents were graded on -----------------
+    def runner_argv(self) -> list[str]:
+        """The argv the wrapper handed the runner (empty if it never ran)."""
+        if not self.ran_marker.exists():
+            return []
+        return self.ran_marker.read_text(encoding="utf-8").split()
+
     def hunt_ran(self) -> bool:
         """Did the 100-minute hunt actually burn, or was the slot refused first?"""
         return self.ran_marker.exists()
