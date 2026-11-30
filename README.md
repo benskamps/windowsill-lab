@@ -134,7 +134,7 @@ lab i01 --camera 0              # bounded live capture (install .[camera])
 `lab i01` without real frames deliberately writes a grey hardware-null report.
 Synthetic fixtures test the classifier but can never masquerade as a sensor run.
 A machine pass alone never awards a green leaf — every promotion is a human
-review. The most recent (2026-08-14): M18 and A04.
+review. The most recent (2026-11-30): K04 and C05.
 
 ### The headline so far: a blind planet search that found three
 
