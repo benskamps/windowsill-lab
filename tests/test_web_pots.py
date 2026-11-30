@@ -182,7 +182,7 @@ def test_the_conservatory_shows_every_track_it_claims_to():
     specs = html.split("var GARDEN_SPECS = [", 1)[1].split("];", 1)[0]
     for track in _feed_tracks():
         assert f"track:'{track}'" in specs, f"no conservatory card for track {track!r}"
-    assert f"{_NUMBER_WORD[len(_feed_tracks())]} instruments. One standard of proof." in html
+    assert f"{_NUMBER_WORD[len(_feed_tracks())]} instruments. One standard of evidence." in html
     # coherence deliberately reuses the fern — the POT is what separates them
     assert "{ track:'coherence', form:'fern'" in specs
     assert "{ track:'physics', form:'fern'" in specs
@@ -459,7 +459,7 @@ def test_the_shelf_holds_one_pot_per_track_and_the_heading_says_so():
     # centre + flanks == one pot per track, which is what the harness reports.
     assert "pots_visible: shelf.length + 1" in html
     # ...and the copy that promises the count agrees with the count.
-    assert f"{_NUMBER_WORD[len(tracks)]} instruments. One standard of proof." in html
+    assert f"{_NUMBER_WORD[len(tracks)]} instruments. One standard of evidence." in html
 
 
 _NUMBER_WORD = {5: "Five", 6: "Six", 7: "Seven"}

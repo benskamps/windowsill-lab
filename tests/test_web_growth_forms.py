@@ -147,7 +147,7 @@ def test_the_page_carries_its_own_host_gated_analytics_beacon():
 def test_conservatory_is_feed_driven_and_opens_real_field_notes():
     """Every specimen must report the feed, not repeat decorative sample plants."""
     html = PAGE.read_text(encoding="utf-8")
-    assert "Seven instruments. One standard of proof." in html
+    assert "Seven instruments. One standard of evidence." in html
     assert "function drawGarden(milestones, reports)" in html
     assert "count:closed.length, total:total" in html
     assert "reportForMilestone(reports, latest && latest.id)" in html
@@ -305,7 +305,7 @@ def test_meta_descriptions_enumerate_every_track():
         assert stale not in html, f"stale track count on the page: {stale!r}"
     assert "seven kinds of patient science" in html
     assert "Seven quiet plants" in html
-    assert "Seven instruments. One standard of proof." in html
+    assert "Seven instruments. One standard of evidence." in html
 
 
 def test_the_centre_plant_grows_only_the_bench_track():
