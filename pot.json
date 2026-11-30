@@ -276,13 +276,15 @@
     {
       "id": "K04",
       "title": "Pulse-coupled fireflies: measure the Mirollo\u2013Strogatz almost-sure synchronization theorem.",
-      "status": "pending",
+      "status": "verified",
       "track": "coherence",
       "growth_form": "fern",
       "runner_available": true,
+      "result": "machine gate PASSED on four scheduled receipts, 2026-08-30, 09-03, 09-06 and 09-08, each 200/200 initial conditions reaching unison (max 226-241 events against the 5000 bound) with the \u03b5=0 control holding all 100 clusters; promoted 2026-11-30 on Ben's instruction, substance re-checked by Claude: `check_k04` re-derives all four from the receipts alone, every receipt ran on clean source whose history already holds `check_k04` and this entry's pass line (12ae2ca, 2026-08-22), and the gate has not been edited since. An earlier 2026-08-22 receipt, from before the calibration identity was fixed, carries no status and fails the check; it is kept on the books and counts for nothing. Receipts `reports/receipts/run-2026-08-30-1700-k04.json`, `run-2026-09-03-0300-k04.json`, `run-2026-09-06-0900-k04.json`, `run-2026-09-08-1500-k04.json`; rerun `lab k04`.",
       "short_label": "Fireflies find the flash",
       "question_plain": "If a swarm of identical fireflies each flashes on its own clock, and every flash gives all the others a tiny push toward flashing, must the whole swarm always end up flashing in perfect unison?",
-      "why_it_matters": "In 1990 two mathematicians proved the answer is yes \u2014 always, from almost any start. Real riverbank fireflies in Southeast Asia actually do this. A proved theorem is the sternest test the lab can face: there is no error bar to hide in, every single trial has to make it."
+      "why_it_matters": "In 1990 two mathematicians proved the answer is yes \u2014 always, from almost any start. Real riverbank fireflies in Southeast Asia actually do this. A proved theorem is the sternest test the lab can face: there is no error bar to hide in, every single trial has to make it.",
+      "result_plain": "Yes \u2014 in four separate runs, every one of 200 random swarms of 100 fireflies ended up flashing as one. Control swarms with the push switched off never did, which shows the simulation was able to fail."
     },
     {
       "id": "C01",
@@ -336,13 +338,15 @@
     {
       "id": "C05",
       "title": "BBP digit extraction, cross-verified.",
-      "status": "pending",
+      "status": "verified",
       "track": "compute",
       "growth_form": "vine",
       "runner_available": true,
+      "result": "machine gate PASSED on four scheduled receipts, 2026-08-30, 09-03, 09-06 and 09-08, each 24/24 windows byte-identical with the Machin expansion and the deep window at 10,000,000 overlap-consistent; promoted 2026-11-30 on Ben's instruction, substance re-checked by Claude: `check_c05` re-derives all four from the receipts alone, every receipt ran on clean source whose history already holds `check_c05` and this entry's pass line (b8bea0f, 2026-08-22), and the gate has not been edited since. Receipts `reports/receipts/run-2026-08-30-1701-c05.json`, `run-2026-09-03-1500-c05.json`, `run-2026-09-06-1500-c05.json`, `run-2026-09-08-2101-c05.json`; rerun `lab c05`.",
       "short_label": "Teleport into \u03c0",
       "question_plain": "Can we read a digit from deep inside \u03c0 without computing any of the digits before it \u2014 and prove the trick against an old-fashioned full expansion?",
-      "why_it_matters": "Two completely different centuries of mathematics \u2014 a 1706 arctan formula and a 1997 digit-extraction identity \u2014 must agree byte for byte, or our arithmetic cannot be trusted anywhere else."
+      "why_it_matters": "Two completely different centuries of mathematics \u2014 a 1706 arctan formula and a 1997 digit-extraction identity \u2014 must agree byte for byte, or our arithmetic cannot be trusted anywhere else.",
+      "result_plain": "Yes \u2014 in four separate runs, all 24 jumps into \u03c0 matched the full expansion digit for digit. One jump ten million digits deep agreed with its neighbours, but nothing outside the lab has checked those deep digits."
     },
     {
       "id": "A01",

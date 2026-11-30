@@ -176,7 +176,7 @@ STORIES: dict[str, dict[str, str | None]] = {
         "short_label": "Fireflies find the flash",
         "question_plain": "If a swarm of identical fireflies each flashes on its own clock, and every flash gives all the others a tiny push toward flashing, must the whole swarm always end up flashing in perfect unison?",
         "why_it_matters": "In 1990 two mathematicians proved the answer is yes — always, from almost any start. Real riverbank fireflies in Southeast Asia actually do this. A proved theorem is the sternest test the lab can face: there is no error bar to hide in, every single trial has to make it.",
-        "result_plain": None,
+        "result_plain": "Yes — in four separate runs, every one of 200 random swarms of 100 fireflies ended up flashing as one. Control swarms with the push switched off never did, which shows the simulation was able to fail.",
     },
     # ── Track C — compute & number theory ────────────────────────────────────
     "C01": {
@@ -207,7 +207,7 @@ STORIES: dict[str, dict[str, str | None]] = {
         "short_label": "Teleport into π",
         "question_plain": "Can we read a digit from deep inside π without computing any of the digits before it — and prove the trick against an old-fashioned full expansion?",
         "why_it_matters": "Two completely different centuries of mathematics — a 1706 arctan formula and a 1997 digit-extraction identity — must agree byte for byte, or our arithmetic cannot be trusted anywhere else.",
-        "result_plain": None,
+        "result_plain": "Yes — in four separate runs, all 24 jumps into π matched the full expansion digit for digit. One jump ten million digits deep agreed with its neighbours, but nothing outside the lab has checked those deep digits.",
     },
     # ── Track A — astronomy from open archives ───────────────────────────────
     "A01": {
