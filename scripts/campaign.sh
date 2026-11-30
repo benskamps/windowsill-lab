@@ -326,7 +326,7 @@ while :; do
     # anyway.
     publishable=1
     # `lab next` writes this file only when it DECLARES an idle turn: every
-    # eligible experiment is unchanged since its last receipt (planner v3), so
+    # eligible experiment is unchanged since its last receipt (planner v5), so
     # it ran nothing on purpose. Removed first so a marker can never outlive
     # the pass that wrote it.
     idle_marker="$STATE_DIR/next.idle"

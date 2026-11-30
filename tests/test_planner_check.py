@@ -284,6 +284,7 @@ def test_vocabulary_covers_everything_plan_turn_emits(monkeypatch):
     staleness-derived verified-canary + the cap suffix), and the hunt class
     binds to the hunt candidate alone."""
     emitted = {"open-frontier", "never-run", "null-retry", "verified-canary",
+               "prereg-due",
                "hunt"}
     assert set(checks._PLANNED_BASE_VALUE) | {"verified-canary"} == emitted
     # A hunt entry is graded at its ceiling and never repeat-decayed…

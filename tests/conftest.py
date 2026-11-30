@@ -1,6 +1,6 @@
 """Suite-wide isolation from the committed receipts ledger.
 
-``cli._unchanged_runs`` (the planner-v3 rerun gate) reads the REAL committed
+``cli._unchanged_runs`` (the planner-v5 rerun gate) reads the REAL committed
 receipts. A test that stubs one runner and points ``lab next`` at it would see
 that mid skipped as "unchanged since its last run" because of a receipt the
 test never wrote, and the planner would then dispatch a different, UNSTUBBED

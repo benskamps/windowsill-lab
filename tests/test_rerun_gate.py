@@ -1,4 +1,4 @@
-"""The planner-v3 rerun gate: no scheduled rerun when nothing changed.
+"""The planner-v5 rerun gate: no scheduled rerun when nothing changed.
 
 Every "unchanged" verdict here has a positive control beside it — the same
 receipt with ONE thing changed must come back eligible — because a gate that
@@ -143,7 +143,7 @@ def test_planner_drops_unchanged_candidates_as_named_skips():
                ("2026-11-04T10:00:00+00:00", "M01")]
     pick, decision = curriculum.plan_turn(
         records, statuses, unchanged={"C03": "same", "A03": "same"})
-    assert decision["planner"] == "v3"
+    assert decision["planner"] == "v5"
     assert pick not in ("C03", "A03")
     board = {e["mid"] for e in decision["scoreboard"]}
     assert "C03" not in board and "A03" not in board
@@ -195,3 +195,36 @@ def test_idle_turn_writes_the_campaign_marker_only_when_asked(monkeypatch, capsy
     assert not marker.exists()                    # a dry run declares nothing
     assert cli.main(["next"]) == 0
     assert "nothing to run" in marker.read_text(encoding="utf-8")
+
+
+# ── v5: the gate never reaches a pre-registered run ──────────────────────────
+
+def test_a_due_prereg_is_never_gated_even_when_its_milestone_is():
+    """M05's own receipts say nothing about the honeycomb run M05-HEX was
+    pre-registered for, so gating M05 must not gate M05-HEX."""
+    statuses = {"M05": "verified", "M01": "verified"}
+    records = [("2026-11-01T00:00:00+00:00", "M05"), ("2026-11-02T00:00:00+00:00", "M01")]
+    gated = {**{mid: "same" for mid in curriculum.RUNNERS}, "M05-HEX": "same"}
+    pick, decision = curriculum.plan_turn(
+        records, statuses, prereg_due=["M05-HEX"], unchanged=gated)
+    assert pick == "M05-HEX"
+    assert ("M05", "same") in decision["skips"]
+    assert not any(mid == "M05-HEX" for mid, _ in decision["skips"])
+    retired, _ = curriculum.plan_turn(records, statuses, prereg_due=[], unchanged=gated)
+    assert retired is None                        # control: once graded, nothing is left
+
+
+def test_next_dispatches_a_due_prereg_without_the_seed(monkeypatch, capsys):
+    """Every rerun gated, one prereg due: `lab next` runs the prereg's own
+    command, and the campaign's `--seed` still never reaches it."""
+    from lab import publish as publish_mod
+    monkeypatch.setattr(cli, "_hunt_status", lambda: None)
+    monkeypatch.setattr(cli, "_prereg_due", lambda: ["M05-HEX"])
+    monkeypatch.setattr(publish_mod, "parse_milestones",
+                        lambda _t: [{"id": "M05", "status": "verified"}])
+    monkeypatch.setattr(cli, "_unchanged_runs",
+                        lambda: {mid: "same" for mid in curriculum.RUNNERS})
+    assert cli.main(["next", "--dry-run", "--seed", "1245"]) == 0
+    out = capsys.readouterr().out
+    assert "would run `lab m05-hex`" in out and "nothing to run" not in out
+    assert "ignored unsupported scheduler option(s): --seed" in out

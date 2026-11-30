@@ -12,6 +12,7 @@ can actually evaluate — not whatever ran most recently. Stdlib only.
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
@@ -38,6 +39,8 @@ from .curriculum import (
     NULL_RETRY_VALUE,
     OPEN_FRONTIER_VALUE,
     PLANNER_VERSION,
+    PREREG_DUE_VALUE,
+    PREREG_RUNS,
     REPEAT_HARD_CAP,
     STALENESS_CAP,
     VERIFIED_CANARY_VALUE,
@@ -3687,6 +3690,9 @@ _PLANNED_BASE_VALUE = {
     "never-run": NEVER_RUN_VALUE,
     "null-retry": NULL_RETRY_VALUE,
     "hunt": OPEN_FRONTIER_VALUE,
+    # v4: a pre-registered graded run not yet on the books. Bound to the
+    # PREREG_RUNS registry below the same way 'hunt' binds to its candidate.
+    "prereg-due": PREREG_DUE_VALUE,
 }
 _REPEAT_CAP_SUFFIX = " (repeat-capped)"
 
@@ -3849,6 +3855,12 @@ def check_planned_decision(receipt: dict, records) -> tuple[bool | None, str]:
                 f"nothing else (claimed {cls!r})"
             )
             continue
+        if (base_cls == "prereg-due") != (mid in PREREG_RUNS):
+            problems.append(
+                f"{mid}: v4 law assigns class 'prereg-due' to registered "
+                f"PREREG_RUNS ids and nothing else (claimed {cls!r})"
+            )
+            continue
         # Ledger-refutable class claims.
         if base_cls == "never-run" and mid in last_stamp:
             problems.append(
@@ -3881,6 +3893,12 @@ def check_planned_decision(receipt: dict, records) -> tuple[bool | None, str]:
             # actually emit, and a fabricated canary score could hide under it.
             ceiling = (VERIFIED_CANARY_VALUE * multiplier
                        / (1.0 + prior_runs.get(mid, 0)))
+        elif base_cls == "null-retry":
+            # v4 null saturation, re-derived from the same strictly-older
+            # ledger. The flat NULL_RETRY_VALUE would still be a valid
+            # ceiling, but a factor of (1 + prior) too loose to catch a
+            # fabricated null score.
+            ceiling = NULL_RETRY_VALUE / (1.0 + prior_runs.get(mid, 0))
         elif base_cls in _PLANNED_BASE_VALUE:
             ceiling = _PLANNED_BASE_VALUE[base_cls]
         else:
@@ -4629,6 +4647,25 @@ _C03_MAX_KNOWN_TERMS = 200_000
 _C03_MAX_NEW_TERMS = 4_096
 
 
+# The witness is the slow half by construction (a closed form per index, ~3 s
+# for a 64-term Motzkin extension), and every campaign C03 receipt on the books
+# asks it the SAME question — so each ``scan_runs`` re-derived the identical
+# arithmetic once per receipt, and the regrade cost grew with every pass
+# (2026-11-29: 81 receipts, ~280 s per scan; CI's physics job timed out on it).
+# Memoize the pure function, keyed on the witness FUNCTION OBJECT and the exact
+# indices: a different (or monkeypatched) witness is a different key, so a cache
+# can never answer for code it did not run. Only the witness's integers are
+# shared; every receipt's own claims are still compared against them one by one.
+@functools.lru_cache(maxsize=64)
+def _c03_witness_cached(witness, indices: tuple[int, ...]) -> tuple:
+    return tuple(sorted(witness(list(indices)).items()))
+
+
+def _c03_witness(tgt, indices: list[int]) -> dict[int, int]:
+    """``tgt.witness(indices)``, memoized; a fresh dict each call."""
+    return dict(_c03_witness_cached(tgt.witness, tuple(indices)))
+
+
 def check_c03(report: dict) -> tuple[bool | None, str]:
     """Re-derive a C03 extension offline: reproduce, cross-verify, re-extend.
 
@@ -4717,7 +4754,7 @@ def check_c03(report: dict) -> tuple[bool | None, str]:
                     "an 'extension' inside the known range is not one")
             indices.append(idx)
         extended = tgt.generate(max(indices) + 1)
-        witness = tgt.witness(indices)
+        witness = _c03_witness(tgt, indices)
         for entry in new_terms:
             idx = entry["index"]
             claimed = entry["value"]

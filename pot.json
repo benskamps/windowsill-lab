@@ -525,28 +525,23 @@
     }
   ],
   "total": 41,
-  "last_run": "2026-11-04T14:00:07.442107+00:00",
-  "runs": 84,
-  "temp_c": 91.4,
+  "last_run": "2026-11-30T14:08:32.802914+00:00",
+  "runs": 110,
+  "temp_c": 90.8,
   "latest_report": {
-    "date": "2026-11-04",
-    "milestone": "C03",
-    "verdict": "verified",
-    "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.137s [in-reach]",
+    "date": "2026-11-30",
+    "milestone": "A03",
+    "verdict": "null",
+    "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
     "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/latest.html",
-    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-04-0900-c03.json",
+    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-30-0908-a03.json",
     "machine": "linux-rocm",
-    "at": "2026-11-04T14:00:07.442107+00:00",
-    "group_count": 2,
-    "group_first_date": "2026-11-03",
-    "group_machines": [
-      "linux-rocm"
-    ]
+    "at": "2026-11-30T14:08:32.802914+00:00"
   },
   "archive_url": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html",
-  "updated": "2026-11-04T14:02:27.407296+00:00",
+  "updated": "2026-11-30T14:09:09.150638+00:00",
   "provenance": {
-    "code_sha": "a1d7c40",
+    "code_sha": "e86777d",
     "env": "python 3.14.4 \u00b7 linux",
     "deps": {
       "torch": "2.10.0.dev20251031+rocm6.4",
@@ -556,15 +551,575 @@
   },
   "reports": [
     {
+      "date": "2026-11-30",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-30-0908-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-30-0908-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-30T14:08:32.802914+00:00"
+    },
+    {
+      "date": "2026-11-30",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.025s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-30-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-30-0300-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-30T08:00:08.994501+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-29",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-29-0908-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-29-0908-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-29T14:08:00.595435+00:00"
+    },
+    {
+      "date": "2026-11-29",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.036s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-29-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-29-0300-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-29T08:00:09.093173+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-28",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-28-0910-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-28-0910-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-28T14:10:22.466939+00:00"
+    },
+    {
+      "date": "2026-11-28",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.054s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-28-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-28-0300-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-28T08:00:07.513491+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-27",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-27-0907-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-27-0907-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-27T14:07:09.249073+00:00"
+    },
+    {
+      "date": "2026-11-27",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.019s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-27-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-27-0300-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-27T08:00:07.064400+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-26",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-26-0907-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-26-0907-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-26T14:07:11.838704+00:00"
+    },
+    {
+      "date": "2026-11-26",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.168s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-26-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-26-0300-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-26T08:00:07.674155+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-25",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-25-0908-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-25-0908-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-25T14:08:51.512527+00:00"
+    },
+    {
+      "date": "2026-11-25",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.748s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-25-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-25-0300-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-25T08:00:08.440586+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-24",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-24-0908-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-24-0908-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-24T14:08:44.648991+00:00"
+    },
+    {
+      "date": "2026-11-24",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.961s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-24-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-24-0300-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-24T08:00:08.534221+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-23",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-22",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-22-2108-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-22-2108-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-23T02:08:51.971916+00:00"
+    },
+    {
+      "date": "2026-11-22",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 5.052s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-22-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-22-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-22T20:00:09.090158+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-22",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-21",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-21-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-21-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-22T02:07:35.142092+00:00"
+    },
+    {
+      "date": "2026-11-21",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.426s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-21-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-21-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-21T20:00:06.887306+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-21",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-20",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-20-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-20-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-21T02:07:23.015516+00:00"
+    },
+    {
+      "date": "2026-11-20",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.113s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-20-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-20-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-20T20:00:06.396130+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-20",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-19",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-19-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-19-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-20T02:07:26.435800+00:00"
+    },
+    {
+      "date": "2026-11-19",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.126s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-19-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-19-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-19T20:00:06.191954+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-19",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-18",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-18-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-18-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-19T02:07:22.801727+00:00"
+    },
+    {
+      "date": "2026-11-18",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.161s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-18-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-18-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-18T20:00:07.322803+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-18",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-17",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-17-2112-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-17-2112-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-18T02:12:12.262903+00:00"
+    },
+    {
+      "date": "2026-11-17",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.172s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-17-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-17-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-17T20:00:06.788455+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-17",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-16-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-16-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-17T02:07:15.678624+00:00"
+    },
+    {
+      "date": "2026-11-16",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.225s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-16-1601-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-16-1601-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-16T21:01:41.451789+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-16",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-15",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-15-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-15-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-16T02:07:37.965990+00:00"
+    },
+    {
+      "date": "2026-11-15",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.103s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-15-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-15-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-15T20:00:07.369730+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-15",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-14",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-14-2323-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-14-2323-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-15T04:23:24.863176+00:00"
+    },
+    {
+      "date": "2026-11-13",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.122s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-13-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-13-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-13T20:00:06.418642+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-13",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-12-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-12-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-13T02:07:15.856498+00:00"
+    },
+    {
+      "date": "2026-11-12",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.065s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-12-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-12-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-12T20:00:06.811372+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-12",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-11-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-11-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-12T02:07:14.155524+00:00"
+    },
+    {
+      "date": "2026-11-11",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.11s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-11-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-11-1500-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-11T20:00:06.724214+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-11",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-10",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-10-0907-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-10-0907-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-10T14:07:13.346778+00:00"
+    },
+    {
+      "date": "2026-11-10",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.092s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-10-0300-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-10-0300-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-10T08:00:06.753020+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-09",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-09",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-09-0307-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-09-0307-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-09T08:07:13.791738+00:00"
+    },
+    {
+      "date": "2026-11-08",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.067s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-08-2100-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-08-2100-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-09T02:00:08.849035+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-08",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-08",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-08-0307-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-08-0307-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-08T08:07:13.252747+00:00"
+    },
+    {
+      "date": "2026-11-07",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.092s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-07-2100-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-07-2100-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-08T02:00:06.273113+00:00",
+      "group_count": 3,
+      "group_first_date": "2026-11-07",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-07",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-07-0307-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-07-0307-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-07T08:07:11.431253+00:00"
+    },
+    {
+      "date": "2026-11-06",
+      "milestone": "C03",
+      "verdict": "verified",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.078s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-06-2100-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-06-2100-c03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-07T02:00:08.585700+00:00",
+      "group_count": 4,
+      "group_first_date": "2026-11-05",
+      "group_machines": [
+        "linux-rocm"
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "milestone": "A03",
+      "verdict": "null",
+      "headline": "GW170817-v3: pipeline recovers an injected chirp mass to 4.0e-05 Msun in 2 detectors; the event itself is NOT recovered",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-04-2107-a03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-04-2107-a03.json",
+      "machine": "linux-rocm",
+      "at": "2026-11-05T02:07:17.563719+00:00"
+    },
+    {
       "date": "2026-11-04",
       "milestone": "C03",
       "verdict": "verified",
-      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.137s [in-reach]",
-      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-04-0900-c03",
-      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-04-0900-c03.json",
+      "headline": "A001006 (Motzkin numbers): 2107 known terms regenerated EXACTLY and cross-verified by a second method (agree); 64 new terms computed past n=2106 in 4.059s [in-reach]",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-11-04-1500-c03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-11-04-1500-c03.json",
       "machine": "linux-rocm",
-      "at": "2026-11-04T14:00:07.442107+00:00",
-      "group_count": 2,
+      "at": "2026-11-04T20:00:07.171621+00:00",
+      "group_count": 3,
       "group_first_date": "2026-11-03",
       "group_machines": [
         "linux-rocm"
@@ -2542,11 +3097,11 @@
     }
   ],
   "turns": {
-    "count": 262,
-    "today": 1,
+    "count": 352,
+    "today": 2,
     "last_by_machine": {
       "windows-cuda": "2026-09-09T16:32:20.064436+00:00",
-      "linux-rocm": "2026-11-04T14:00:07.442107+00:00"
+      "linux-rocm": "2026-11-30T14:08:32.802914+00:00"
     },
     "expected_interval_h": 3
   },
@@ -2562,14 +3117,14 @@
       "gpu_tests_ran": false
     },
     "linux-rocm": {
-      "status": "fail",
-      "detail": "2534 passed, 8 failed, 2 skipped; the GPU-gated tests ran",
-      "at": "2026-11-03T02:57:47.976674+00:00",
+      "status": "error",
+      "detail": "pytest did not finish inside 3600s \u2014 recorded as an error, not a pass",
+      "at": "2026-11-30T03:15:40.916338+00:00",
       "machine": "linux-rocm",
-      "passed": 2534,
-      "failed": 8,
-      "skipped": 2,
-      "gpu_tests_ran": true
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "gpu_tests_ran": false
     }
   },
   "hunt": {
@@ -2593,9 +3148,9 @@
     },
     "known_recovered": 9,
     "leads_minted": 7,
-    "leads_refuted": 5,
+    "leads_refuted": 6,
     "leads_parked": 1,
-    "leads_awaiting_human_review": 1,
+    "leads_awaiting_human_review": 0,
     "planets_discovered": 0,
     "last_hunt": {
       "date": "2026-09-13",
@@ -2642,7 +3197,7 @@
     "why_now": "Every unknown in the catalogue has been priced and none attempted. Pricing is the half this box is good at and the half that cannot produce a result.",
     "set_on": "2026-08-24",
     "deadline": "2026-09-24",
-    "days_remaining": -41,
+    "days_remaining": -67,
     "state": "MET",
     "conditions": {
       "every_track_charted": true,

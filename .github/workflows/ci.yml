@@ -107,7 +107,15 @@ jobs:
   # CONSUMER: Ben, via GitHub notifications. PR failures stay in the PR
   # conversation, which already notifies — hence the push-only gate.
   alarm:
-    if: failure() && github.event_name == 'push'
+    # A job that hits its timeout-minutes ends CANCELLED, not failed, so
+    # failure() alone stayed silent through every physics timeout from
+    # 2026-11-09 on (three weeks of cancelled main runs, nobody notified).
+    # Pushes to main are never cancelled by the concurrency group above, so
+    # a cancelled needed job on a push means a timeout or a manual cancel:
+    # either way, main went ungraded and that is an alarm.
+    if: >-
+      always() && github.event_name == 'push' &&
+      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     needs: [pipeline, web, physics]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -122,7 +130,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           title="main is red"
-          body="CI failed on a push to main.
+          body="CI failed or timed out (cancelled) on a push to main.
 
           - commit: ${SHA}
           - run: ${RUN_URL}

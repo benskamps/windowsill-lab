@@ -65,7 +65,7 @@ def main():
         quiet = os.environ.get("STUB_NEXT_QUIET", "")
         if quiet:
             # A turn that wrote nothing: "declared" is the real idle (every
-            # experiment unchanged, planner v3), which names itself in the file
+            # experiment unchanged, planner v5), which names itself in the file
             # the campaign passes; "silent" produced nothing and said nothing.
             if quiet == "declared" and os.environ.get("LAB_NEXT_IDLE_FILE"):
                 Path(os.environ["LAB_NEXT_IDLE_FILE"]).write_text(
@@ -438,7 +438,7 @@ def test_a_receipt_commit_that_fails_leaves_the_lane_runnable(campaign):
     assert staged == "", f"still staged: {staged!r}"
 
 
-# --- planner v3: an idle turn is a healthy pass, a silent one is not ---------
+# --- planner v5: an idle turn is a healthy pass, a silent one is not ---------
 
 def test_a_declared_idle_pass_beats_without_committing(campaign):
     """Every experiment unchanged since its last run: `lab next` runs nothing on
