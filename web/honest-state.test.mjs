@@ -200,7 +200,7 @@ test("the seventh card is the folding track, and it is not empty", () => {
 
 test("the heading counts the cards instead of repeating a number", () => {
   assert.ok(PAGE.includes("countWord(GARDEN_SPECS.length) +\n" +
-    "          ' instruments. One standard of proof.'"),
+    "          ' instruments. One standard of evidence.'"),
     "the conservatory heading is hand-written again");
   const { countWord } = new Function(
     PAGE.slice(PAGE.indexOf("var COUNT_WORDS = ["),
@@ -208,7 +208,7 @@ test("the heading counts the cards instead of repeating a number", () => {
     "\nreturn { countWord: countWord };")();
   // ...and the no-JS fallback in the markup says the same thing the JS would.
   assert.ok(PAGE.includes('<h2 id="garden-title">' + countWord(SPECS.length) +
-    " instruments. One standard of proof.</h2>"),
+    " instruments. One standard of evidence.</h2>"),
     "the static heading and the rendered heading disagree");
   assert.equal(countWord(99), "99", "an unnamed count must still be honest");
 });
