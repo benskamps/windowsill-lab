@@ -13,10 +13,12 @@
 # went unnoticed for days (see THE STAGING RULE below). It sits beside campaign.sh
 # now, under the same tests as the rest of the instrument.
 #
-# Config (env) — all three are test seams, defaulted to this box's real paths:
-#   LAB_HUNT_LAB   runtime dir holding hunt.sector / hunt.stop / the logs  (~/.lab)
-#   LAB_HUNT_REPO  the windowsill-lab clone to publish from
-#   LAB_HUNT_PY    the interpreter that runs the hunt driver
+# Config (env) — the first three are test seams, defaulted to this box's real paths:
+#   LAB_HUNT_LAB        runtime dir holding hunt.sector / hunt.stop / the logs  (~/.lab)
+#   LAB_HUNT_REPO       the windowsill-lab clone to publish from
+#   LAB_HUNT_PY         the interpreter that runs the hunt driver
+#   LAB_HUNT_GPU_LEASE  path to personal-infra's flywheel/gpu_lease.py; set on loam
+#                       by the unit, unset on a box with no lease (see THE LEASE RULE)
 set -u
 shopt -s nullglob   # an absent dossier must vanish from the `git add` list, not
                     # reach git as a literal unexpanded glob
@@ -29,8 +31,69 @@ PY="${LAB_HUNT_PY:-$REPO/.venv/bin/python}"
 exec 9>"$LAB/hunt.lock"
 flock -n 9 || exit 0   # a hunt is already running — one hunt per slot per box
 
-sector=$(cat "$LAB/hunt.sector" 2>/dev/null || echo 3)
+# THE LANE RULE. `hunt.sector` is a PREFERENCE, not an order. When the runner finds
+# a sector's enumerable window consumed it records the sector in
+# $LAB/hunt-exhausted (a05_hunt.py `_record_exhausted`, read by
+# curriculum.exhausted_sectors) — but this wrapper used to pass `--sector
+# $(cat hunt.sector)` regardless, so on this path an exhausted sector was
+# re-dispatched every slot: the checkpoint is left open (exhaustion is not tallied
+# as a grade failure), the next slot resumes it, rebuilds the same rows, grades
+# None again and records the same exhaustion again — the same unit, forever. That
+# is the 112-slot loop curriculum.exhausted_sectors documents for `lab hunt`, still
+# open on the systemd path. Ben's DCR of 2026-11-30 re-enables this lane only if it
+# "picks and runs autonomously without re-running anything", so the lane now picks
+# for itself: the preferred sector while it has sky, else the next sector of this
+# box's assigned lane ($WINDOWSILL_HUNT_SECTORS, else $LAB/hunt-sectors — the same
+# two sources, in the same order, as curriculum.hunt_lane_assigned) that is not
+# exhausted, else it stands down and SAYS so. An idle lane reports the vacuum.
+_sector_ints(){ sed 's/#.*//' | tr ', \t' '\n\n\n' | grep -E '^[0-9]+$'; }
+is_exhausted(){
+  [ -f "$LAB/hunt-exhausted" ] && _sector_ints <"$LAB/hunt-exhausted" | grep -qx "$1"
+}
+preferred=$(tr -d '[:space:]' <"$LAB/hunt.sector" 2>/dev/null)
+[ -n "$preferred" ] || preferred=3
+pick_sector(){
+  local cand lane
+  if ! is_exhausted "$preferred"; then echo "$preferred"; return 0; fi
+  lane="${WINDOWSILL_HUNT_SECTORS:-$(cat "$LAB/hunt-sectors" 2>/dev/null)}"
+  for cand in $(printf '%s\n' "$lane" | _sector_ints); do
+    is_exhausted "$cand" || { echo "$cand"; return 0; }
+  done
+  return 1
+}
+if ! sector=$(pick_sector); then
+  echo "$(date -Is) lane consumed — every assigned sector is in $LAB/hunt-exhausted; standing down, nothing hunted (drop a line from hunt-exhausted or add a sector to hunt-sectors to hunt again)" \
+    >>"$LAB/hunt-s${preferred}-$(date +%F).log"
+  exit 0
+fi
 log="$LAB/hunt-s${sector}-$(date +%F).log"
+[ "$sector" = "$preferred" ] \
+  || echo "$(date -Is) sector $preferred is exhausted — the lane moves to sector $sector" >>"$log"
+
+# THE LEASE RULE. This hunt is CPU work (12 numpy workers for ~100 min), not GPU
+# work, so it does not HOLD personal-infra's GPU lease — holding it would defer
+# every GPU loop for the length of every slot. But the 03:02 slot sits inside
+# ember-climb's 02:45-06:30 window, and the climb measures SPEED arms ("every layer
+# on the GPU for a speed keep"): a 12-core numpy load under it turns its timings
+# into noise. The climb takes the lease for its whole run (flywheel.py, `gpu_lease
+# .hold`), so the lease is the one honest signal that the box is spoken for. A held,
+# live lease means this slot YIELDS — logged, exit 0, nothing hunted; the next slot
+# resumes the same checkpoint, so nothing is lost but time.
+# A guard that cannot see must refuse: when the lease is configured but cannot be
+# read, the slot is skipped and the unit goes red, rather than hunting blind. Unset
+# (a box with no lease, e.g. win's) means there is nothing to consult.
+GPU_LEASE="${LAB_HUNT_GPU_LEASE:-}"
+if [ -n "$GPU_LEASE" ]; then
+  if ! lease_out="$("${LAB_HUNT_LEASE_PY:-python3}" "$GPU_LEASE" status 2>&1)"; then
+    echo "$(date -Is) slot SKIPPED — cannot read the GPU lease ($GPU_LEASE): $(printf '%s' "$lease_out" | tail -1)" >>"$log"
+    exit 1
+  fi
+  if [ "$(printf '%s\n' "$lease_out" | head -1)" != "free (no lease)" ] \
+     && ! printf '%s\n' "$lease_out" | grep -q '^STALE: '; then
+    echo "$(date -Is) slot YIELDED — the GPU lease is held: $(printf '%s\n' "$lease_out" | head -1 | cut -c1-200)" >>"$log"
+    exit 0
+  fi
+fi
 
 cd "$REPO" || exit 1
 
@@ -53,8 +116,9 @@ restore_pot(){
 # the committed set, recomputes a different total and goes red. Filing it beside its
 # log is what win's contract already says ("stays local with the log"); it keeps the
 # evidence and keeps it out of the counters.
-# COST, eyes open: already_searched() globs the same directory, so a quarantined
-# run's targets become eligible again and a later slot may re-search them.
+# No re-search follows: prior_targets() (a05_hunt.py) also reads the run's
+# checkpoint in $LAB, which stays put, so a quarantined run's targets stay excluded
+# (tests/test_hunt_never_reruns.py::test_a_quarantined_receipt_leaves_no_hole).
 quarantine_receipt(){
   [ -n "${receipt:-}" ] && [ -f "$receipt" ] || return 0
   # The runner quarantines its own ungraded receipts and PRINTS the settled path,

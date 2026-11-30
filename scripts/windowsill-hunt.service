@@ -5,3 +5,6 @@ Description=A05 blind-transit hunt (one bounded run per loam slot)
 Type=oneshot
 ExecStart=/usr/bin/env bash %h/projects/windowsill-lab/scripts/a05-hunt-slot.sh
 TimeoutStartSec=3h
+# THE LEASE RULE (a05-hunt-slot.sh): the slot yields while personal-infra's GPU
+# lease is held (ember-climb, 02:45-06:30). Loam only; win has no lease.
+Environment=LAB_HUNT_GPU_LEASE=%h/projects/personal-infra/flywheel/gpu_lease.py
