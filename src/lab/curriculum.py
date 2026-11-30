@@ -102,6 +102,84 @@ RUNNER_SCHEDULER_OPTIONS = {
 }
 
 
+# ── Pre-registered runs (planner v4, 2026-11-30) ─────────────────────────────
+#
+# A pre-registration names ONE graded run: "the first <experiment> receipt
+# committed after this file's commit". Until that receipt lands the
+# measurement the prereg exists for has not happened, so the planner owes it a
+# turn. Before v4 it could never pay it: RUNNERS maps one milestone to one
+# subcommand, M05 -> `m05` (triangular), so `lab m05-hex` was unreachable from
+# the scheduler and the honeycomb half sat unrun from 2026-08-12 until the
+# 2026-11-29 prereg said so in writing.
+#
+# Each entry is the machine-readable twin of a committed prereg file:
+#   milestone          whose lane/hardware gate applies and whose receipt slug
+#                      the run writes
+#   command            the `lab` subcommand the prereg names
+#   experiment         the receipt `experiment` tag that answers it
+#   prereg             the committed prereg file (relative to the repo root)
+#   registered_at      that file's COMMIT time, UTC: a receipt stamped strictly
+#                      after it is the graded run and retires the entry
+#   scheduler_options  the scheduler knobs the prereg permits; everything else
+#                      is dropped so the run is the one the prereg describes
+#                      (M05's names "shipped defaults ... seed 42", so a
+#                      campaign `--seed base+N` must NOT reach it)
+#
+# The candidate id (the dict key) is never a MILESTONES.md id. An entry
+# retires itself: once its graded receipt is committed the candidate never
+# appears again, so a prereg buys exactly one turn, never a carousel.
+PREREG_RUNS: dict[str, dict] = {
+    "M05-HEX": {
+        "milestone": "M05",
+        "command": "m05-hex",
+        "experiment": "M05-hexagonal",
+        "prereg": "docs/preregistrations/2026-11-29-m05.md",
+        # f8280ec, 2026-11-29 23:04:34 -0500
+        "registered_at": "2026-11-30T04:04:34+00:00",
+        "scheduler_options": frozenset({"device"}),
+    },
+}
+RUNNER_SCHEDULER_OPTIONS.update(
+    {pid: entry["scheduler_options"] for pid, entry in PREREG_RUNS.items()})
+
+
+def prereg_due(
+    receipts: Iterable[tuple[str, str]],
+    registry: Mapping[str, Mapping] | None = None,
+) -> list[str]:
+    """The pre-registered runs whose graded receipt has not landed.
+
+    ``receipts`` are ``(generated_at, experiment)`` pairs read from COMMITTED
+    receipts, so two boxes reading the same ledger agree. An entry is due
+    until some receipt carries its ``experiment`` tag with a stamp strictly
+    after its ``registered_at``.
+
+    When it cannot see, it says due: an unparseable stamp is not counted as
+    the graded run. Running when unsure costs one run (and the prereg already
+    says a later run never replaces the graded one); retiring when unsure
+    would silently drop the measurement the prereg exists for.
+    """
+    reg = PREREG_RUNS if registry is None else registry
+    pairs = [(str(s), str(e)) for s, e in receipts if s and e]
+    due: list[str] = []
+    for pid, entry in reg.items():
+        anchor = _parse_stamp(str(entry.get("registered_at", "")))
+        if anchor is None:
+            due.append(pid)
+            continue
+        landed = False
+        for stamp, experiment in pairs:
+            if experiment != entry.get("experiment"):
+                continue
+            dt = _parse_stamp(stamp)
+            if dt is not None and dt > anchor:
+                landed = True
+                break
+        if not landed:
+            due.append(pid)
+    return due
+
+
 def runner_for(milestone_id: str) -> str | None:
     """Return the runnable ``lab`` subcommand for a milestone, if one exists."""
 
@@ -534,7 +612,17 @@ def newest_receipt_milestone(records: Iterable[tuple[str, str]]) -> str | None:
 #: paid for replay; its receipts are not regraded (check_planned_decision's
 #: PLANNER_VERSION boundary passes them vacuously) because they were not wrong
 #: under the law they were planned by — the LAW was wrong.
-PLANNER_VERSION = "v2"
+#:
+#: v4 (2026-11-30): two changes. (1) null-retry SATURATES like a canary:
+#: value / (1 + prior receipts). Under v2 a null kept a flat 3.0 forever and
+#: outranked every canary (ceiling 0.5), so whenever the repeat cap benched
+#: the frontier the same null took the turn: 11/22-11/30 ran C03,C03,C03,A03
+#: on loop, 7 A03 receipts in 7 days with one identical headline, and every
+#: other rung starved. (2) a `prereg-due` class (PREREG_RUNS above) so a
+#: pre-registered run is reachable from the scheduler at all. "v3" is skipped
+#: on purpose: open PR #188 claims it for the rerun gate, and two different
+#: laws must never share one version string.
+PLANNER_VERSION = "v4"
 
 #: Class base values, strictly ordered: an OPEN frontier milestone is the whole
 #: point of the lab; a rung that has NEVER produced a receipt is a missing
@@ -544,6 +632,9 @@ OPEN_FRONTIER_VALUE = 8.0
 NEVER_RUN_VALUE = 5.0
 NULL_RETRY_VALUE = 3.0
 VERIFIED_CANARY_VALUE = 1.0
+#: A pre-registered graded run that has not happened is frontier work: the
+#: prediction is on the books and only the measurement is missing.
+PREREG_DUE_VALUE = OPEN_FRONTIER_VALUE
 
 #: When EVERY candidate on the board is a canary — a re-run of something already
 #: green — the planner is not advancing anything and should say so rather than
@@ -652,8 +743,15 @@ def plan_turn(
     now: datetime | None = None,
     hunt_status: Mapping[str, object] | None = None,
     durations: Mapping[str, Sequence[float]] | None = None,
+    prereg_due: Iterable[str] | None = None,
 ) -> tuple[str | None, dict]:
     """Score every eligible candidate and pick the most valuable turn.
+
+    v4: ``prereg_due`` names PREREG_RUNS ids whose graded receipt has not
+    landed (``curriculum.prereg_due`` over the committed receipts). Each rides
+    in as a ``prereg-due`` candidate at PREREG_DUE_VALUE, behind its
+    milestone's lane/hardware gate, and wins exact ties. A null-retry now
+    saturates like a canary (value / (1 + prior receipts)).
 
     Pure in the scheduler's sense: reads committed state (``records`` — the
     ``(stamp, mid)`` receipt-ledger tuples ``cli._receipt_records`` produces —
@@ -729,6 +827,16 @@ def plan_turn(
             skips.append((mid, reason))
             continue
         candidates.append((mid, -2))         # exact ties: the bench wins
+    for pid in dict.fromkeys(prereg_due or ()):
+        entry = PREREG_RUNS.get(pid)
+        if entry is None:
+            skips.append((pid, "not a registered pre-registered run"))
+            continue
+        reason = hardware_gate_reason(entry["milestone"])
+        if reason is not None:
+            skips.append((pid, reason))
+            continue
+        candidates.append((pid, -3))         # a prereg'd run wins exact ties
     if hunt_status is not None and int(hunt_status.get("remaining_targets", 0) or 0) > 0:
         # The hunt rides in as its own candidate rather than as A05's rotation
         # slot, so it has to consult A05's ownership itself — the frontier
@@ -767,12 +875,18 @@ def plan_turn(
             remaining = int(hunt_status.get("remaining_targets", 0) or 0)
             value = OPEN_FRONTIER_VALUE * min(
                 1.0, remaining / HUNT_FULL_VALUE_TARGETS)
+        elif mid in PREREG_RUNS:
+            cls, value = "prereg-due", PREREG_DUE_VALUE
         elif statuses.get(mid) == "open":
             cls, value = "open-frontier", OPEN_FRONTIER_VALUE
         elif mid not in last_stamp:
             cls, value = "never-run", NEVER_RUN_VALUE
         elif statuses.get(mid) == "null":
-            cls, value = "null-retry", NULL_RETRY_VALUE
+            # v4 saturation: a kept miss is worth an OCCASIONAL retry, not
+            # every turn the frontier is benched. Same asymmetric term as the
+            # canary: the 31st identical A03 null is worth 1/31 of the first.
+            cls = "null-retry"
+            value = NULL_RETRY_VALUE / (1.0 + prior_runs[mid])
         else:
             cls = "verified-canary"
             stamped = _parse_stamp(last_stamp[mid])

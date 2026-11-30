@@ -39,6 +39,8 @@ from .curriculum import (
     NULL_RETRY_VALUE,
     OPEN_FRONTIER_VALUE,
     PLANNER_VERSION,
+    PREREG_DUE_VALUE,
+    PREREG_RUNS,
     REPEAT_HARD_CAP,
     STALENESS_CAP,
     VERIFIED_CANARY_VALUE,
@@ -3688,6 +3690,9 @@ _PLANNED_BASE_VALUE = {
     "never-run": NEVER_RUN_VALUE,
     "null-retry": NULL_RETRY_VALUE,
     "hunt": OPEN_FRONTIER_VALUE,
+    # v4: a pre-registered graded run not yet on the books. Bound to the
+    # PREREG_RUNS registry below the same way 'hunt' binds to its candidate.
+    "prereg-due": PREREG_DUE_VALUE,
 }
 _REPEAT_CAP_SUFFIX = " (repeat-capped)"
 
@@ -3850,6 +3855,12 @@ def check_planned_decision(receipt: dict, records) -> tuple[bool | None, str]:
                 f"nothing else (claimed {cls!r})"
             )
             continue
+        if (base_cls == "prereg-due") != (mid in PREREG_RUNS):
+            problems.append(
+                f"{mid}: v4 law assigns class 'prereg-due' to registered "
+                f"PREREG_RUNS ids and nothing else (claimed {cls!r})"
+            )
+            continue
         # Ledger-refutable class claims.
         if base_cls == "never-run" and mid in last_stamp:
             problems.append(
@@ -3882,6 +3893,12 @@ def check_planned_decision(receipt: dict, records) -> tuple[bool | None, str]:
             # actually emit, and a fabricated canary score could hide under it.
             ceiling = (VERIFIED_CANARY_VALUE * multiplier
                        / (1.0 + prior_runs.get(mid, 0)))
+        elif base_cls == "null-retry":
+            # v4 null saturation, re-derived from the same strictly-older
+            # ledger. The flat NULL_RETRY_VALUE would still be a valid
+            # ceiling, but a factor of (1 + prior) too loose to catch a
+            # fabricated null score.
+            ceiling = NULL_RETRY_VALUE / (1.0 + prior_runs.get(mid, 0))
         elif base_cls in _PLANNED_BASE_VALUE:
             ceiling = _PLANNED_BASE_VALUE[base_cls]
         else:

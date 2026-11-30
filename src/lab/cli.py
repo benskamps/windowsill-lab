@@ -261,6 +261,34 @@ def _receipt_records() -> list[tuple[str, str]]:
     return _planner_ledger()[0]
 
 
+def _prereg_due() -> list[str]:
+    """PREREG_RUNS ids whose graded receipt is not yet committed.
+
+    Reads only the receipts whose slug belongs to a registered prereg's
+    milestone (one JSON decode each) and hands ``(generated_at, experiment)``
+    pairs to the pure ``curriculum.prereg_due``. An unreadable receipt
+    contributes nothing, so the entry stays due: when unsure, run.
+    """
+    from . import publish as publish_mod
+    slugs = {e["milestone"].lower() for e in curriculum.PREREG_RUNS.values()}
+    pairs: list[tuple[str, str]] = []
+    receipts_dir = publish_mod.RECEIPTS_DIR
+    if receipts_dir.exists():
+        for path in sorted(receipts_dir.glob("run-*.json")):
+            _date, _turn, slug = publish_mod._split_receipt_stem(
+                path.stem[len("run-"):])
+            if not slug or slug.lower() not in slugs:
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            stamp, exp = data.get("generated_at"), data.get("experiment")
+            if isinstance(stamp, str) and isinstance(exp, str):
+                pairs.append((stamp, exp))
+    return curriculum.prereg_due(pairs)
+
+
 def _planner_ledger() -> tuple[list[tuple[str, str]], dict[str, list[float]]]:
     """``(records, durations)`` from the committed receipts ledger in ONE read.
 
@@ -1218,6 +1246,7 @@ def _run_next(args, dry, lock_path=None):
     subcmd: str | None = None
     reason = ""
     planned_decision: dict | None = None
+    option_key: str | None = None
     if open_mid is not None and has_runner:
         gate_reason = curriculum.hardware_gate_reason(open_mid)
         if gate_reason is None:
@@ -1246,6 +1275,7 @@ def _run_next(args, dry, lock_path=None):
                 pick, decision = curriculum.plan_turn(
                     records, status_map, durations=durations,
                     hunt_status=_hunt_status_for_dispatch(),
+                    prereg_due=_prereg_due(),
                 )
                 skips.extend(decision.get("skips", []))
                 if pick == curriculum.HUNT_CANDIDATE:
@@ -1257,6 +1287,16 @@ def _run_next(args, dry, lock_path=None):
                     mid, subcmd = "A05", "hunt"
                     passthrough = []
                     reason = f"{why} — {decision['reason']}"
+                elif pick is not None and pick in curriculum.PREREG_RUNS:
+                    # A pre-registered graded run: the prereg's own command,
+                    # with only the scheduler options it permits (the
+                    # filter below keys on the prereg id, not the milestone).
+                    entry = curriculum.PREREG_RUNS[pick]
+                    mid, subcmd = entry["milestone"], entry["command"]
+                    option_key = pick
+                    reason = (f"{why} — {decision['reason']} "
+                              f"(graded by {entry['prereg']})")
+                    planned_decision = decision
                 elif pick is not None and pick in RUNNERS:
                     mid, subcmd = pick, RUNNERS[pick]
                     reason = f"{why} — {decision['reason']}"
@@ -1300,7 +1340,8 @@ def _run_next(args, dry, lock_path=None):
             reason = f"{why} — rotation unavailable ({exc}) — M01 heartbeat"
     label = mid or "—"
     target_mid = mid or "M01"
-    passthrough, dropped = filter_scheduler_options(target_mid, passthrough)
+    passthrough, dropped = filter_scheduler_options(
+        option_key or target_mid, passthrough)
     option_note = (
         f" · ignored unsupported scheduler option(s): {', '.join(dropped)}"
         if dropped else ""
