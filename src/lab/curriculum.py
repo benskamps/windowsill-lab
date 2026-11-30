@@ -622,7 +622,18 @@ def newest_receipt_milestone(records: Iterable[tuple[str, str]]) -> str | None:
 #: pre-registered run is reachable from the scheduler at all. "v3" is skipped
 #: on purpose: open PR #188 claims it for the rerun gate, and two different
 #: laws must never share one version string.
-PLANNER_VERSION = "v4"
+#:
+#: v5 (2026-11-30): v4 plus the rerun gate (PR #188, drafted as "v3" on
+#: 2026-11-04 and never shipped under that string). A candidate whose next run
+#: would repeat its newest receipt exactly (same code closure, Python and
+#: libraries; see ``lab.rerun_gate``) is not a candidate at all: it leaves the
+#: board as a named skip. Scoring is v4's, so every v4 ceiling still holds; v5
+#: only removes entries. A pre-registered run is never gated: the prereg is the
+#: new question, and it has no graded receipt to compare against. The repeat
+#: decay could not do this: it is per CONSECUTIVE run and resets when anything
+#: else runs, so C03/C03/C03/A03/C03… repeated two identical results for days
+#: without ever tripping it.
+PLANNER_VERSION = "v5"
 
 #: Class base values, strictly ordered: an OPEN frontier milestone is the whole
 #: point of the lab; a rung that has NEVER produced a receipt is a missing
@@ -744,6 +755,7 @@ def plan_turn(
     hunt_status: Mapping[str, object] | None = None,
     durations: Mapping[str, Sequence[float]] | None = None,
     prereg_due: Iterable[str] | None = None,
+    unchanged: Mapping[str, str] | None = None,
 ) -> tuple[str | None, dict]:
     """Score every eligible candidate and pick the most valuable turn.
 
@@ -782,6 +794,12 @@ def plan_turn(
       clamping at 1.0 keeps a cheap canary from buying its way past the class
       ordering, so the invariant above survives the cost seam.
 
+    ``unchanged`` (planner v5) maps mid → reason for every mid whose next run
+    would only repeat its newest receipt (``rerun_gate.unchanged_since_last_run``
+    computes it; the caller passes it in so this function stays pure). Such a
+    mid is never scored: it is disclosed in ``skips`` with its reason. The hunt
+    is exempt here exactly as it is from the repeat decay.
+
     Ties break by the rotation walk order starting after the ledger pointer —
     the planner degrades EXACTLY to ``select_rotation`` when the scores cannot
     distinguish candidates, which keeps two boxes reading the same committed
@@ -793,6 +811,7 @@ def plan_turn(
     must disclose.
     """
     statuses = dict(milestones or {})
+    unchanged = dict(unchanged or {})
     if now is None:
         now = datetime.now(timezone.utc)
     ordered = sorted(
@@ -822,7 +841,7 @@ def plan_turn(
             continue  # ranked below with its rotation slot; class still wins
         if mid not in RUNNERS:
             continue  # branch-1 territory: cli names "no runner" itself
-        reason = hardware_gate_reason(mid)
+        reason = hardware_gate_reason(mid) or unchanged.get(mid)
         if reason is not None:
             skips.append((mid, reason))
             continue
@@ -832,6 +851,9 @@ def plan_turn(
         if entry is None:
             skips.append((pid, "not a registered pre-registered run"))
             continue
+        # Never ``unchanged``: the rerun gate compares a run with its own
+        # newest receipt, and a due prereg has no graded receipt yet. Its
+        # milestone's old receipts answer a different question.
         reason = hardware_gate_reason(entry["milestone"])
         if reason is not None:
             skips.append((pid, reason))
@@ -854,7 +876,7 @@ def plan_turn(
         if mid not in RUNNERS:
             skips.append((mid, "no runner registered"))
             continue
-        reason = hardware_gate_reason(mid)
+        reason = hardware_gate_reason(mid) or unchanged.get(mid)
         if reason is not None:
             skips.append((mid, reason))
             continue
