@@ -1205,8 +1205,22 @@ def test_bytes_that_break_the_parser_are_one_gap_not_a_blanked_ledger(
     receipts = reports / "receipts"
     _write_receipt(receipts, "run-2026-09-03-0100-u-x01.json",
                    _finding_receipt(verdict="killed", observations=2))
+    # Depth is interpreter-dependent: through 3.13 the C scanner trips the
+    # recursion limit (~1000), but 3.14 guards C recursion by stack size and
+    # PARSES 20_000 levels into a valid list — which the ledger then skips as
+    # not-a-receipt, so the culprit vanished and this test failed on the box's
+    # 3.14 while CI's 3.11 stayed green. 1_000_000 raises on both. The control
+    # below keeps the fixture honest if a future interpreter parses this too.
+    deep = "[" * 1_000_000 + "]" * 1_000_000
+    try:
+        json.loads(deep)
+    except RecursionError:
+        pass
+    else:
+        pytest.fail("fixture control: this interpreter parsed the deep "
+                    "bytes, so they no longer exercise the RecursionError route")
     (receipts / "run-2026-09-03-0200-u-x01.json").write_text(
-        "[" * 20_000 + "]" * 20_000, encoding="utf-8")
+        deep, encoding="utf-8")
     led = archive.attempt_ledger()
     assert [a["receipt"] for a in led["attempts"]] == \
            ["run-2026-09-03-0100-u-x01.json"], \
