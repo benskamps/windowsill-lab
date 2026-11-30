@@ -95,16 +95,20 @@ def test_an_unreadable_stamp_keeps_the_prereg_due():
 
 
 def test_prereg_due_reads_the_committed_ledger_today():
-    """Liveness on the real tree: today no hexagonal receipt is stamped after
-    the prereg, so M05-HEX is due. When the graded run lands this test is
-    EXPECTED to flip; update it then, with the receipt name."""
+    """Liveness on the real tree. Until 2026-11-30 no hexagonal receipt was
+    stamped after the prereg, so M05-HEX was due. Campaign pass 341 landed the
+    graded run, reports/receipts/run-2026-11-30-1500-m05.json (M05-hexagonal,
+    generated_at 2026-11-30T20:00:44Z), and the test flipped exactly as this
+    docstring said it would: the prereg is no longer due. The positive control
+    below still proves the reader can see hexagonal receipts at all."""
     from lab import publish as publish_mod
     pairs = []
     for path in sorted(publish_mod.RECEIPTS_DIR.glob("run-*-m05.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         pairs.append((data.get("generated_at"), data.get("experiment")))
     assert ("M05-hexagonal" in {e for _s, e in pairs}), "positive control"
-    assert real_prereg_due(pairs) == ["M05-HEX"]
+    assert ("2026-11-30T20:00:44.366949+00:00", "M05-hexagonal") in pairs
+    assert real_prereg_due(pairs) == []
 
 
 # ── plan_turn: the prereg candidate ──────────────────────────────────────────
