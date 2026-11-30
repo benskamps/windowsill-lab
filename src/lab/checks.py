@@ -12,6 +12,7 @@ can actually evaluate — not whatever ran most recently. Stdlib only.
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
@@ -4629,6 +4630,25 @@ _C03_MAX_KNOWN_TERMS = 200_000
 _C03_MAX_NEW_TERMS = 4_096
 
 
+# The witness is the slow half by construction (a closed form per index, ~3 s
+# for a 64-term Motzkin extension), and every campaign C03 receipt on the books
+# asks it the SAME question — so each ``scan_runs`` re-derived the identical
+# arithmetic once per receipt, and the regrade cost grew with every pass
+# (2026-11-29: 81 receipts, ~280 s per scan; CI's physics job timed out on it).
+# Memoize the pure function, keyed on the witness FUNCTION OBJECT and the exact
+# indices: a different (or monkeypatched) witness is a different key, so a cache
+# can never answer for code it did not run. Only the witness's integers are
+# shared; every receipt's own claims are still compared against them one by one.
+@functools.lru_cache(maxsize=64)
+def _c03_witness_cached(witness, indices: tuple[int, ...]) -> tuple:
+    return tuple(sorted(witness(list(indices)).items()))
+
+
+def _c03_witness(tgt, indices: list[int]) -> dict[int, int]:
+    """``tgt.witness(indices)``, memoized; a fresh dict each call."""
+    return dict(_c03_witness_cached(tgt.witness, tuple(indices)))
+
+
 def check_c03(report: dict) -> tuple[bool | None, str]:
     """Re-derive a C03 extension offline: reproduce, cross-verify, re-extend.
 
@@ -4717,7 +4737,7 @@ def check_c03(report: dict) -> tuple[bool | None, str]:
                     "an 'extension' inside the known range is not one")
             indices.append(idx)
         extended = tgt.generate(max(indices) + 1)
-        witness = tgt.witness(indices)
+        witness = _c03_witness(tgt, indices)
         for entry in new_terms:
             idx = entry["index"]
             claimed = entry["value"]

@@ -171,6 +171,38 @@ def test_check_refuses_a_fabricated_new_term(truthful_report):
     assert verdict is False and "receipt says" in detail
 
 
+def test_a_warm_witness_memo_still_refuses_a_fabricated_term(truthful_report):
+    """The witness memo shares integers, never verdicts.
+
+    Grade the truthful receipt first so the memo holds this exact question,
+    then a receipt with one term edited: it must still red, because the
+    comparison against the receipt's own claim runs per receipt.
+    """
+    assert check_c03(truthful_report)[0] is True          # warms the memo
+    verdict, detail = _mutated(
+        truthful_report,
+        lambda b: b["new_terms"][-1].update(
+            value=str(int(b["new_terms"][-1]["value"]) - 1)))
+    assert verdict is False and "receipt says" in detail
+
+
+def test_a_swapped_witness_is_never_answered_from_the_memo(
+        truthful_report, monkeypatch):
+    """The memo keys on the witness FUNCTION: different code, different key.
+
+    A witness that disagrees everywhere must red the same receipt the real one
+    just passed — a cache that answered for code it did not run would keep it
+    green.
+    """
+    import dataclasses
+    assert check_c03(truthful_report)[0] is True          # warms the memo
+    real = c03.TARGETS["A001006"]
+    monkeypatch.setitem(c03.TARGETS, "A001006", dataclasses.replace(
+        real, witness=lambda idx: {i: -1 for i in idx}))
+    verdict, detail = check_c03(truthful_report)
+    assert verdict is False and "disagrees" in detail
+
+
 def test_check_refuses_a_reproduction_hash_that_does_not_regenerate(
         truthful_report):
     verdict, detail = _mutated(
