@@ -70,6 +70,12 @@ def main():
             if quiet == "declared" and os.environ.get("LAB_NEXT_IDLE_FILE"):
                 Path(os.environ["LAB_NEXT_IDLE_FILE"]).write_text(
                     "nothing to run", encoding="utf-8")
+            if quiet == "resting" and os.environ.get("LAB_NEXT_IDLE_FILE"):
+                # A rest turn: reason on line 1, decision record on line 2.
+                Path(os.environ["LAB_NEXT_IDLE_FILE"]).write_text(chr(10).join([
+                    "resting: today's canary already ran",
+                    json.dumps({"frontier_idle": True, "rest": "resting"}), ""]),
+                    encoding="utf-8")
             return 0
         seed = argv[argv.index("--seed") + 1] if "--seed" in argv else "0"
         (reports / "receipts" / f"run-seed{seed}.json").write_text(
@@ -448,7 +454,23 @@ def test_a_declared_idle_pass_beats_without_committing(campaign):
     proc = campaign.run_pass(next_quiet="declared")
     assert campaign.commit_count() == before
     assert campaign.heartbeat(), proc.campaign_log
-    assert "idle: every experiment is unchanged" in proc.campaign_log
+    # The log names WHICH idle it was: the marker's own first line (the stub
+    # writes "nothing to run"), not a fixed sentence that is false on a rest.
+    assert "idle: nothing to run; nothing to publish" in proc.campaign_log
+
+
+def test_a_resting_pass_commits_nothing_and_says_why(campaign):
+    """Idle means rest (2026-12-01): `lab next` declares a rest with its reason
+    and decision record in the marker; the pass exits clean, commits nothing,
+    beats, and the log carries the reason line (never the JSON record)."""
+    before = campaign.commit_count()
+    proc = campaign.run_pass(next_quiet="resting")
+    assert proc.returncode == 0, proc.campaign_log
+    assert campaign.commit_count() == before
+    assert campaign.heartbeat(), proc.campaign_log
+    assert "idle: resting: today's canary already ran; nothing to publish" \
+        in proc.campaign_log
+    assert '"frontier_idle"' not in proc.campaign_log
 
 
 def test_a_silent_empty_pass_does_not_beat(campaign):

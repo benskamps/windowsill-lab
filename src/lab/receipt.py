@@ -29,11 +29,26 @@ RECEIPT_SCHEMA = "windowsill.measurement-receipt.v1"
 #: manual ``lab m03`` can never inherit a stale decision.
 _PLANNED_DECISION: dict | None = None
 
+#: The scheduler knobs (``--seed``/``--device``) the CURRENT scheduled turn was
+#: handed, and which of them actually reached the runner. Same seam discipline
+#: as ``_PLANNED_DECISION``: armed around one dispatch in ``cli._run_next``,
+#: cleared in its ``finally``, paused by the backfill. Until 2026-12-01 the
+#: campaign's per-pass seed landed only in the commit subject ("seed=1345"),
+#: so a receipt could not say whether it was an independent sample or a rerun
+#: of a fixed seed; most runners never received it at all.
+_SCHEDULER_OPTIONS: dict | None = None
+
 
 def set_planned_decision(decision: dict | None) -> None:
     """Arm the compact ``planned`` block for receipts written by this turn."""
     global _PLANNED_DECISION
     _PLANNED_DECISION = decision
+
+
+def set_scheduler_options(options: dict | None) -> None:
+    """Arm the ``scheduler`` block for receipts written by this turn."""
+    global _SCHEDULER_OPTIONS
+    _SCHEDULER_OPTIONS = options
 
 
 def paused_planned_decision():
@@ -55,19 +70,25 @@ def paused_planned_decision():
 
     @contextmanager
     def _paused():
-        global _PLANNED_DECISION
-        armed = _PLANNED_DECISION
-        _PLANNED_DECISION = None
+        # The scheduler block is the same kind of turn identity: a backfilled
+        # receipt for another run must not claim this turn's seed either.
+        global _PLANNED_DECISION, _SCHEDULER_OPTIONS
+        armed, options = _PLANNED_DECISION, _SCHEDULER_OPTIONS
+        _PLANNED_DECISION, _SCHEDULER_OPTIONS = None, None
         try:
             yield
         finally:
-            _PLANNED_DECISION = armed
+            _PLANNED_DECISION, _SCHEDULER_OPTIONS = armed, options
     return _paused()
 
 
 def clear_planned_decision() -> None:
     """Disarm the seam — the scheduler's ``finally`` companion to ``set``."""
     set_planned_decision(None)
+
+
+def clear_scheduler_options() -> None:
+    set_scheduler_options(None)
 
 
 def planned_block(decision: dict) -> dict:
@@ -141,6 +162,8 @@ def build_public_receipt(report: dict, source_bytes: bytes | None = None) -> dic
     # receipt carries its own selection rationale; a manual run carries none.
     if _PLANNED_DECISION is not None:
         metadata["planned"] = planned_block(_PLANNED_DECISION)
+    if _SCHEDULER_OPTIONS is not None:
+        metadata["scheduler"] = dict(_SCHEDULER_OPTIONS)
     clean["public_receipt"] = metadata
     return clean
 
