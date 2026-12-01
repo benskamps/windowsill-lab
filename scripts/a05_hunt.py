@@ -48,6 +48,7 @@ from multiprocessing import Pool, cpu_count
 from pathlib import Path
 
 from lab import a04, a05, a05_sky, checks
+from lab.atomic import atomic_write_text
 from lab.labhome import LAB_HOME
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -106,25 +107,63 @@ def was_attempted_but_never_searched(row: dict) -> bool:
     return str(row.get("outcome", "")).startswith("error:")
 
 
-def split_resumable(done_rows: list[dict]) -> tuple[list[dict], list[dict]]:
+#: How many ``error:*`` rows one TIC may collect in a checkpoint before the slice
+#: stops waiting for MAST to serve it. Retrying an outage is right (see
+#: ``split_resumable``); retrying it FOREVER is the other way a frozen slice could
+#: never close. After this many failed attempts the last error row is inherited as
+#: the target's final row — the receipt counts it under ``errors``, never as
+#: searched, and ``prior_targets`` still treats it as unsearched sky.
+MAX_ERROR_ATTEMPTS = 3
+
+
+def split_resumable(done_rows: list[dict],
+                    max_error_attempts: int = MAX_ERROR_ATTEMPTS,
+                    ) -> tuple[list[dict], list[dict]]:
     """(inherit, retry) — what a resume keeps, and what it re-attempts.
 
     An errored row is an attempt, not a result, and the outage that produced it has
     had the whole slot to clear. Inheriting it as done would freeze the outage into
     this slice's receipt. Re-erroring costs one more row in the checkpoint;
     ``run_a05`` keys rows by TIC, so the last one per target wins.
+
+    Bounded: a TIC whose checkpoint already holds ``max_error_attempts`` error rows
+    (and no real one) is finished — its LAST error row is inherited, so the slice
+    can close. ``retry`` lists one row per TIC still owed another attempt.
     """
-    inherit = [r for r in done_rows if not was_attempted_but_never_searched(r)]
-    retry = [r for r in done_rows if was_attempted_but_never_searched(r)]
+    attempts: dict = {}                 # tic -> number of error rows
+    last_error: dict = {}               # tic -> index of its last error row
+    settled: set = set()
+    for i, r in enumerate(done_rows):
+        if was_attempted_but_never_searched(r):
+            attempts[r.get("tic")] = attempts.get(r.get("tic"), 0) + 1
+            last_error[r.get("tic")] = i
+        else:
+            settled.add(r.get("tic"))
+    inherit: list[dict] = []
+    retry: list[dict] = []
+    for i, r in enumerate(done_rows):
+        tic = r.get("tic")
+        if not was_attempted_but_never_searched(r):
+            inherit.append(r)
+        elif tic in settled or i != last_error[tic]:
+            continue                    # a superseded attempt; the last one speaks
+        elif attempts[tic] >= max_error_attempts:
+            inherit.append(r)           # given up on: MAST could not serve it
+        else:
+            retry.append(r)
     return inherit, retry
 
 
-def prior_targets() -> set[str]:
+def prior_targets(exclude: Path | None = None) -> set[str]:
     """Every TIC any earlier graded run, pilot, or hunt already SEARCHED.
 
     Attempted-and-errored is not searched — see
-    :func:`was_attempted_but_never_searched`.
+    :func:`was_attempted_but_never_searched`. ``exclude`` names one checkpoint to
+    leave out (the one being resumed), so "searched ELSEWHERE" can be asked
+    directly — subtracting this checkpoint's TICs afterwards would also erase the
+    ones some OTHER slice searched too.
     """
+    skip = Path(exclude).resolve() if exclude is not None else None
     already: set[str] = set()
     graded = REPO_ROOT / "reports/receipts/run-2026-08-08-2338-a04.json"
     if graded.exists():
@@ -134,6 +173,8 @@ def prior_targets() -> set[str]:
     for root in _lab_roots():
         for pattern in ("a04-hunt-*.jsonl", "a05-hunt-*.jsonl"):
             for path in root.glob(pattern):
+                if skip is not None and path.resolve() == skip:
+                    continue
                 for line in path.read_text(encoding="utf-8").splitlines():
                     if line.strip():
                         try:
@@ -354,6 +395,39 @@ def find_checkpoint(sector: int, hunt_id: str | None = None) -> tuple[str, Path]
     return hid, LAB_HOME / f"a05-{hid}.jsonl"
 
 
+def resolve_slice(ckpt: Path, sector: int, n: int, done_rows: list[dict], *,
+                  seed: int = a05.DEFAULT_SEED, persist: bool = True,
+                  enumerate_tics=None) -> tuple[dict, bool]:
+    """(frozen slice record, created-now?) for checkpoint ``ckpt``.
+
+    THE FROZEN-SLICE RULE (``a05.freeze_slice``). The first run of a checkpoint
+    picks its slice and writes it to ``a05.slice_sidecar(ckpt)``; every later run
+    reads that file and resumes EXACTLY that list, whatever MAST enumerates today.
+    A checkpoint with rows but no sidecar predates the rule and is migrated: its
+    slice is the TICs it already holds rows for, topped up by hash rank only if
+    there are fewer than ``n``. Only ``row["tic"]`` is read from the rows.
+
+    ``persist=False`` is the plan/dry-run path: decide, report, write nothing.
+    """
+    sidecar = a05.slice_sidecar(ckpt)
+    record = a05.load_frozen_slice(sidecar)
+    if record is not None:
+        if int(record.get("sector", sector)) != int(sector):
+            raise a05.A05Error(f"{sidecar.name} froze sector {record['sector']}, "
+                               f"not {sector} — refusing to hunt it as {sector}")
+        return record, False
+    banked = [str(r["tic"]) for r in done_rows if isinstance(r, dict) and "tic" in r]
+    record = a05.freeze_slice(
+        sector=sector, n=n, seed=seed,
+        already=prior_targets(exclude=ckpt), banked=banked,
+        enumerate_tics=enumerate_tics or (
+            lambda s: a04.sector_targets(s, max_pages=8)))
+    record["checkpoint"] = ckpt.name
+    if persist:
+        atomic_write_text(sidecar, json.dumps(record, indent=1) + "\n")
+    return record, True
+
+
 def provenance() -> dict:
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT,
@@ -468,6 +542,9 @@ def main() -> int:
                     help="resume/name a specific hunt id (default: newest "
                          "receipt-less checkpoint for the sector, else a "
                          "fresh dated id)")
+    ap.add_argument("--plan", action="store_true",
+                    help="resolve the slice and report how much of it is done; "
+                         "search nothing, write nothing")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -485,6 +562,19 @@ def main() -> int:
                     continue
         print(f"resuming: {len(done_rows)} targets already checkpointed")
 
+    frozen, created = resolve_slice(ckpt, args.sector, args.n, done_rows,
+                                    persist=not args.plan)
+    targets = sorted(set(frozen["targets"]) | set(frozen["recoveries"]))
+    verb = "froze" if created else "resuming frozen"
+    print(f"{verb} slice ({frozen['rule']}): {len(frozen['targets'])} targets + "
+          f"{len(frozen['recoveries'])} recoveries, seed {frozen['seed']}, "
+          f"n_enumerated {frozen['n_enumerated']}"
+          + (f" -> {a05.slice_sidecar(ckpt).name}"
+             if created and not args.plan else ""))
+    if int(frozen["n_requested"]) != args.n:
+        print(f"note: --n {args.n} ignored — this checkpoint's slice was frozen "
+              f"at n={frozen['n_requested']}")
+
     done_rows, retry_rows = split_resumable(done_rows)
     if retry_rows:
         print(f"retrying {len(retry_rows)} targets that errored on an earlier "
@@ -492,6 +582,13 @@ def main() -> int:
 
     already = prior_targets() - {r["tic"] for r in done_rows}
     print(f"excluding {len(already)} previously searched targets")
+
+    finished = {r["tic"] for r in done_rows} & set(targets)
+    print(f"slice progress: {len(finished)}/{len(targets)} targets finished, "
+          f"{len(targets) - len(finished)} to go")
+    if args.plan:
+        print("[plan] nothing searched, nothing written")
+        return 0
 
     out = ckpt.open("a", encoding="utf-8")
 
@@ -511,7 +608,9 @@ def main() -> int:
     n_workers = max(1, min(args.workers, MAX_WORKERS, cpu_count()))
     with Pool(n_workers) as pool:
         result = a05.run_a05(
-            sector=args.sector, n_targets=args.n,
+            sector=args.sector, n_targets=args.n, seed=int(frozen["seed"]),
+            targets=targets, n_enumerated=frozen["n_enumerated"],
+            slice_rule=a05.frozen_slice_rule(frozen),
             already=already, done_rows=done_rows,
             B=args.B, deadline=t0 + args.minutes * 60.0,
             soft_budget_seconds=args.minutes * 60.0,
