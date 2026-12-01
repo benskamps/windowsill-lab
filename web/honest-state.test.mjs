@@ -437,7 +437,10 @@ test("the hero does not assert a cadence it cannot show", () => {
     return open === -1 || close === -1 ? "" : PAGE.slice(open, close);
   })();
   assert.notEqual(HERO, "", "the hero no longer states the machine cadence");
-  assert.ok(/every three hours|three-hour schedule/.test(HERO),
+  // 2026-12-01: the number is no longer a literal. It is the feed's declared
+  // interval, written into every .iv-word span by drawMachines(); the static
+  // word is the producer's own CADENCE (see "the schedule the page states...").
+  assert.ok(/every <span class="iv-word">\w+<\/span> hours/.test(HERO),
     "the hero states a cadence this test can no longer find");
   assert.ok(PAGE.includes('id="sowhat-boxes"'),
     "the hero asserts a two-machine cadence with no element to render the exception");
@@ -551,11 +554,51 @@ test("no line on the page asserts a delivered cadence", () => {
   assert.deepEqual(asserted, [],
     `"${asserted.join('; ')}" states a delivered rate; the feed declares a schedule ` +
     `and delivers about half of it while one box is quiet`);
-  assert.equal(FEED.turns.expected_interval_h, 3,
-    "the page says three hours; the feed declares " + FEED.turns.expected_interval_h);
+  // The old three-hour sentences stay retired (tests/test_turns.py keeps the
+  // full stale list); the number itself is asserted page == feed below.
+  for (const stale of ["three-hour schedule", "scheduled every three hours"]) {
+    assert.ok(!PAGE.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "").includes(stale),
+      `the page still states the retired "${stale}"`);
+  }
+});
 
-  // And the arithmetic that makes the distinction load-bearing: if the feed ever
-  // does deliver its declared rate again, this test is the place to relax.
+/* ── The schedule the page states is the schedule the producer declares ── */
+
+// 2026-12-01. The page said "three hours" for three months after windows-cuda
+// went dark (09-09) because publish.py's CADENCE still declared 3 h across two
+// machines. The fix is at the producer (6 h: linux-rocm alone, 03/09/15/21),
+// and this test pins the page to it instead of to a literal: the static words
+// are the producer's number, and drawMachines() rewrites every one of them from
+// the feed's turns.expected_interval_h, so the rendered page equals the feed.
+const PRODUCER = readFileSync(new URL("../src/lab/publish.py", import.meta.url), "utf8");
+const PRODUCER_IV = Number((PRODUCER.match(/"expected_interval_h":\s*(\d+)/) || [])[1]);
+const { intervalWord } = evaluate(["intervalWord"]);
+
+test("the schedule the page states is the producer's, and the feed rewrites it", () => {
+  assert.ok(PRODUCER_IV > 0, "could not read CADENCE.expected_interval_h from publish.py");
+  const words = [...PAGE.matchAll(/<span class="iv-word">([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.ok(words.length >= 2, "the schedule sentences lost their wired number");
+  for (const w of words) {
+    assert.equal(w, intervalWord(PRODUCER_IV),
+      `the page's static schedule says "${w}"; publish.py declares ${PRODUCER_IV} h`);
+  }
+  // page == feed: every .iv-word is written from the feed's declared interval.
+  assert.ok(PAGE.includes("document.querySelectorAll('.iv-word')"),
+    "nothing rewrites the schedule words from the feed");
+  assert.ok(PAGE.includes("var ivWord = intervalWord(iv);"));
+  assert.equal(intervalWord(6), "six");
+  assert.equal(intervalWord(FEED.turns.expected_interval_h),
+    ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+     "ten", "eleven", "twelve"][FEED.turns.expected_interval_h],
+    "the feed's interval renders as a different number than it declares");
+  assert.equal(intervalWord(1.5), "1.5", "a fractional interval must print as itself");
+});
+
+test("the declared schedule is not an overclaim against what is delivered", () => {
+  // The arithmetic that made the old 3 h false: about four turns a day against
+  // eight scheduled. Graded against the PRODUCER's declaration (the committed
+  // feed lags it by one publish). A declaration that promises much more than
+  // the last week delivered is the stale claim this file exists to catch.
   const perDay = {};
   for (const r of FEED.reports || []) {
     const day = String(r.at || r.date || "").slice(0, 10);
@@ -564,10 +607,10 @@ test("no line on the page asserts a delivered cadence", () => {
   }
   const recent = Object.keys(perDay).sort().slice(-7);
   const delivered = recent.reduce((a, d) => a + perDay[d], 0) / (recent.length || 1);
-  const scheduled = 24 / FEED.turns.expected_interval_h;
-  assert.ok(delivered < scheduled,
-    `the feed now delivers ${delivered.toFixed(1)} turns a day against a scheduled ` +
-    `${scheduled} — the schedule/rate hedge above may be relaxed to a plain rate`);
+  const scheduled = 24 / PRODUCER_IV;
+  assert.ok(delivered >= 0.75 * scheduled,
+    `the last week delivered ${delivered.toFixed(1)} turns a day against a declared ` +
+    `${scheduled} — the declared schedule overclaims; re-declare CADENCE`);
 });
 
 /* ── The panel is no longer `hidden`, so its fallbacks are published copy ── */

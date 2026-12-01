@@ -1452,7 +1452,7 @@
         <h1 class="label" id="hero-title"><span class="sky" id="sky">☀</span>windowsill</h1>
         <div class="phase-mood"><span id="phase">day</span> · <span id="season">spring</span> · feels <span class="mood" id="mood">—</span></div>
       </div>
-      <p class="hero-what">A home lab runs small science on a three-hour schedule: <em>physics</em>, <em>astronomy</em> and <em>mathematics</em>, one checked experiment at a time.</p>
+      <p class="hero-what">A home lab runs small science on a <span class="iv-word">six</span>-hour schedule: <em>physics</em>, <em>astronomy</em> and <em>mathematics</em>, one checked experiment at a time.</p>
       <!-- The ambition. One line, verbatim, and still the largest sentence in
            the text column. It is a stated goal rather than a claimed result,
            which is why it is allowed to lead. -->
@@ -1634,13 +1634,14 @@
          turns.last_by_machine using the same eight-declared-intervals test
          quietMachineClause() already applies — a single skipped turn never
          fires it. The static text is the fallback, dated to what it says.
-         It claims the SCHEDULE ("a turn scheduled every three hours"), never a
-         delivered rate: three hours between turns is 8 a day, and the feed has
+         It claims the SCHEDULE ("a turn scheduled every N hours", N from the
+         feed; 6 since 2026-12-01, was 3), never a
+         delivered rate: the old 3 h between turns was 8 a day, and the feed has
          carried about 4 a day since windows-cuda went quiet — 8 was last
          delivered on 2026-08-13, with both boxes running. The schedule is the
          lab's declared turns.expected_interval_h; the shortfall is exactly what
          #sowhat-boxes names in the next breath. -->
-    <p class="sowhat-machines" id="sowhat-machines">The lab has two computers on one experiment ladder, <b>a turn scheduled every three hours</b> — <span id="sowhat-turns">357 turns</span> so far. <span id="sowhat-boxes">One is running: linux-rocm took the last turn. windows-cuda has been quiet since 9 Sep.</span></p>
+    <p class="sowhat-machines" id="sowhat-machines">The lab has two computers on one experiment ladder, <b>a turn scheduled every <span class="iv-word">six</span> hours</b> — <span id="sowhat-turns">357 turns</span> so far. <span id="sowhat-boxes">One is running: linux-rocm took the last turn. windows-cuda has been quiet since 9 Sep.</span></p>
     <p class="sowhat-who">AI agents wrote this instrument and keep it running; a human signs every promotion, and the receipt names who read the evidence — an agent cannot decide that a result is true.</p>
     <p class="sowhat-now" id="sowhat-now" hidden></p>
 
@@ -2120,7 +2121,7 @@
     <details class="explainer about" id="about">
       <summary><h2 class="ex-h">About this lab</h2><span class="about-hint">what you are looking at, and why do this</span></summary>
       <p>A small garden on a windowsill, wired to real work. Whichever of the lab&rsquo;s machines has the turn simulates
-      physics, checks arithmetic, reads public telescope archives, or listens through hardware sensors, on a three-hour
+      physics, checks arithmetic, reads public telescope archives, or listens through hardware sensors, on a <span class="iv-word">six</span>-hour
       schedule &mdash; <span id="ex-turns">357</span> turns in &mdash; then writes up what it found, and the matching
       plant grows from the result.</p>
       <p>Every layer underneath was written by <b>AI agents</b>: the GPU physics, the checker that independently
@@ -6953,11 +6954,25 @@
     // windows-cuda's last turn is 2026-08-20 against linux-rocm's today. This
     // reuses quietMachineClause()'s eight-declared-intervals test, so a single
     // skipped turn or a deliberate pause never fires it.
+    // The declared interval as the page's prose writes it: "six", "three".
+    function intervalWord(iv) {
+      var words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven',
+                   'eight', 'nine', 'ten', 'eleven', 'twelve'];
+      return (iv === Math.round(iv) && words[iv]) ? words[iv] : String(iv);
+    }
+
     function drawMachines(state) {
       var turnsEl = $('sowhat-turns'), boxEl = $('sowhat-boxes'), exTurns = $('ex-turns');
       var turns = state.turns || {}, iv = turnInterval(state);
       if (turnsEl && typeof turns.count === 'number') turnsEl.textContent = turns.count + ' turns';
       if (exTurns && typeof turns.count === 'number') exTurns.textContent = turns.count;
+      // Every sentence that states the schedule reads the feed's declared
+      // interval; the static word is only the fallback (publish.py CADENCE).
+      if (iv) {
+        var ivWord = intervalWord(iv);
+        Array.prototype.forEach.call(document.querySelectorAll('.iv-word'),
+          function (el) { el.textContent = ivWord; });
+      }
       var last = turns.last_by_machine;
       if (!boxEl || !last || typeof last !== 'object') return;
       var names = Object.keys(last).sort(), limit = iv ? 8 * iv : null, live = [], quiet = [];

@@ -577,7 +577,13 @@ def test_the_concept_line_is_on_the_page():
     # by "no line on the page asserts a delivered cadence".
     # ("around the clock" left with the 2026-12-01 pass: with one box dark it
     # read as a delivered claim, which is the thing this test forbids.)
-    assert "a turn scheduled every three hours" in html
+    # The number is the producer's declared interval (CADENCE), not a literal:
+    # the static word must match it, and the page rewrites it from the feed.
+    words = ["zero", "one", "two", "three", "four", "five", "six", "seven",
+             "eight", "nine", "ten", "eleven", "twelve"]
+    iv = publish.CADENCE["expected_interval_h"]
+    assert f'a turn scheduled every <span class="iv-word">{words[iv]}</span> hours' in html
+    assert f'on a <span class="iv-word">{words[iv]}</span>-hour schedule' in html
     assert 'id="sowhat-boxes"' in html, (
         "the hero asserts a cadence with no element to render the quiet box")
     for stale in ("A home machine keeps a night shift.",
@@ -597,7 +603,13 @@ def test_the_concept_line_is_on_the_page():
                   # present tense while windows-cuda had been quiet since 09-09.
                   "Two computers in a house work the same experiment ladder",
                   "Two computers in a house run small science around the clock",
-                  "a turn scheduled every three hours, around the clock"):
+                  "a turn scheduled every three hours, around the clock",
+                  # Retired 2026-12-01 (later): the 3 h schedule was two boxes
+                  # alternating; with windows-cuda dark since 09-09 linux-rocm
+                  # runs alone, every 6 h. The number now comes from CADENCE.
+                  "a turn scheduled every three hours",
+                  "on a three-hour schedule",
+                  "on a three-hour\n"):
         assert stale not in html, f"stale concept line on the page: {stale!r}"
 
 
