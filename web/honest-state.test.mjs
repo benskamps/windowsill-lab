@@ -285,13 +285,28 @@ test("the clock, the attempt and the open doubts all reach the page", () => {
   // on 2026-09-24 and stays red, on a day nobody is looking at this file, for a
   // reason that has nothing to do with the lab being wrong. Assert the shape
   // instead, and that whichever branch fired carries the feed's own number.
-  assert.match(said,
-    /(^|· )(\d+ days? left|due today|\d+ days? past the deadline)( ·|$)/,
-    `the goal's clock did not reach the page: ${said}`);
-  const d = Math.round(FEED.goal.days_remaining);
-  if (d !== 0) {
-    assert.ok(said.includes(String(Math.abs(d))),
-      `the clock line does not carry the feed's own ${d}`);
+  //
+  // 2026-12-01: a FOURTH phrasing. Once the publisher grades the goal MET the
+  // clock stops: "68 days past the deadline" beside a met goal read as a miss
+  // that grows every day. A met goal says "met" and keeps its deadline as the
+  // feed's own date. The overdue phrasing still fires for any goal not MET
+  // (pinned in the next test), so a passed deadline is never hidden.
+  if (FEED.goal.state === "MET") {
+    assert.match(said, /^met( \(deadline was \d{4}-\d{2}-\d{2}\))?( ·|$)/,
+      `the feed grades the goal MET and the page does not say so: ${said}`);
+    if (FEED.goal.deadline) assert.ok(said.includes(FEED.goal.deadline),
+      "a met goal dropped its deadline instead of dating it");
+    assert.ok(!/past the deadline|days? left|due today/.test(said),
+      `a met goal is still on the clock: ${said}`);
+  } else {
+    assert.match(said,
+      /(^|· )(\d+ days? left|due today|\d+ days? past the deadline)( ·|$)/,
+      `the goal's clock did not reach the page: ${said}`);
+    const d = Math.round(FEED.goal.days_remaining);
+    if (d !== 0) {
+      assert.ok(said.includes(String(Math.abs(d))),
+        `the clock line does not carry the feed's own ${d}`);
+    }
   }
 
   // CONSISTENCY, not a snapshot. The line this replaced hard-asserted
@@ -333,6 +348,19 @@ test("an attempted goal says so, and a passed deadline is not hidden", () => {
      "1 of 1 objection still open"]);
   assert.deepEqual(commitmentLines({ days_remaining: 0 }, null).state, ["due today"]);
   assert.deepEqual(commitmentLines({ days_remaining: 1 }, null).state, ["1 day left"]);
+  // Overdue and not met stays overdue, whatever else the goal carries.
+  assert.deepEqual(commitmentLines({ state: "MISSED", deadline: "2026-09-24", days_remaining: -3 }, null).state,
+    ["3 days past the deadline"]);
+});
+
+test("a goal graded MET stops the clock and dates its deadline", () => {
+  assert.deepEqual(commitmentLines(
+    { state: "MET", deadline: "2026-09-24", days_remaining: -68,
+      conditions: { a_field_unknown_attempted: true } },
+    { open: 4, total: 6 }).state,
+    ["met (deadline was 2026-09-24)", "a field unknown has been attempted",
+     "4 of 6 objections still open"]);
+  assert.deepEqual(commitmentLines({ state: "MET" }, null).state, ["met"]);
 });
 
 test("the attempt falls back to the attempted list when no condition is set", () => {
