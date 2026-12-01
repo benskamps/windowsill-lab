@@ -1342,6 +1342,35 @@
     @media (max-width: 720px) {
       .hunt-strip li { border-bottom:0; }
     }
+
+    /* ── The 2026-12-01 tidy pass: same words, same look, fewer rough edges ──
+       1. The first screen stops jumping on a phone. The band stacks there, so
+          the four tallies arriving with the feed pushed everything below them
+          down by two tile rows (CLS 0.14). With no feed the rings now hold the
+          height the tallies will take, and the caption keeps room for the
+          three lines the feed's sentence wraps to; the tallies then replace
+          ring, not push text. */
+    .hero-key { min-height:3em; }
+    @media (max-width: 760px) {
+      .masthead:has(> .hero-tally[hidden]) .mast-rings { aspect-ratio:auto; height:calc(75vw + 17rem); }
+      .hero-key { min-height:4.5em; }
+    }
+    /* 2. "Right now" and the standing commitment were set flush against each
+          other, so three different sentences read as one run-on block. */
+    .sowhat-now { margin:0.5rem 0 1.6rem; }
+    /* 3. Seven pots in three columns left Folding alone on a third row beside
+          two empty cells. Wide screens get four and three. */
+    @media (min-width: 1000px) {
+      .garden-row { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+    }
+    /* 4. Tap targets (WCAG 2.5.8, 24x24 CSS px), the site's recipe from
+          brokenbranchdevwebsite#211: grow the hit box upward and cancel it with
+          a matching negative margin, so the dotted underline and the layout stay
+          exactly where they were. Inline links in running text only need
+          vertical padding, which never moves a line. */
+    .arc-link, .arc-all, .report-link, .instrument-record a, .footer a { padding-top:9px; margin-top:-9px; }
+    .arc-all { margin-top:calc(0.5rem - 9px); }
+    .primer-list a, .ex-foot a, #ip-source-link { padding-block:4px; }
   </style>
 </head>
 <body data-phase="day">
@@ -6919,7 +6948,7 @@
       var above = counters.events;
       var unresolved = counters.unresolved;
       var stars = Number(hunt.known_recovered) || 0;
-      $('hunt-searched').textContent = String(Number(hunt.targets_searched) || 0);
+      $('hunt-searched').textContent = (Number(hunt.targets_searched) || 0).toLocaleString('en-US');
       // The headline is the survey, not the absence. "Every alarm on the record"
       // is the receipt's own claim_boundary standard — completeness of
       // DISPOSITION over this sample — printed verbatim in the blockquote below.
@@ -6927,7 +6956,7 @@
       // disposition but stay unresolved, and #hunt-unresolved says so below.
       var ht = $('hunt-title');
       if (ht && typeof hunt.targets_searched === 'number') {
-        ht.textContent = hunt.targets_searched.toLocaleString() + ' stars searched blind. Every alarm on the record.';
+        ht.textContent = hunt.targets_searched.toLocaleString('en-US') + ' stars searched blind. Every alarm on the record.';
       }
       $('hunt-events').textContent = String(above);
       $('hunt-impostors').textContent = String(counters.impostors);
