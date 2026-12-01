@@ -1,0 +1,13 @@
+# The one lab clock's timer: 4 ticks a day on this ONE machine (the Windows half of
+# the old 8-turn interleave has been dark since 2026-09-09). REPO COPY ONLY — see
+# windowsill-clock.service for the cutover steps; nothing here enables anything.
+[Unit]
+Description=Fire the one lab clock at 03/09/15/21:00 local
+
+[Timer]
+OnCalendar=*-*-* 03,09,15,21:00:00
+# No catch-up: a missed tick is simply missed; the next comes in <= 6 h.
+Persistent=false
+
+[Install]
+WantedBy=timers.target
