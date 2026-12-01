@@ -69,6 +69,8 @@ SEED_BASE = int(os.environ.get("LAB_CAMPAIGN_SEED", "1000"))
 DEVICE = os.environ.get("LAB_CAMPAIGN_DEVICE", "cuda")
 
 DECISIONS = ("ran", "rest", "deferred", "skipped", "failed", "ran-no-receipt")
+#: --plan only: a probe that could not see reports `unknown`, never a plan.
+PLAN_DECISIONS = DECISIONS + ("unknown",)
 JOBS = ("campaign", "selftest", "hunt")
 #: Paths the campaign owns (campaign.sh stages exactly these).
 CAMPAIGN_PATHS = ("pot.json", "physics-latest.json", "reports/")
@@ -255,6 +257,21 @@ def _lock_is_held(path: Path) -> bool:
 
 
 # ── gates ───────────────────────────────────────────────────────────────────
+
+def gate_interpreter(deps: Deps) -> tuple[bool, str]:
+    """The unit runs the repo's .venv/bin/python3 (scripts/lab-clock.sh). Missing means
+    every lab.cli call would die with rc=127 — refuse with that said, up front."""
+    py = Path(deps.py)
+    if py.is_file() and os.access(py, os.X_OK):
+        return True, str(py)
+    return False, (f"interpreter {py} is missing or not executable "
+                   "(create the repo's .venv, or set LAB_CLOCK_PY)")
+
+
+def _last_line(text: str) -> str:
+    lines = [x.strip() for x in (text or "").splitlines() if x.strip()]
+    return lines[-1][:200] if lines else "(no output)"
+
 
 def gate_game(deps: Deps) -> tuple[bool, str]:
     r = deps.run([deps.game_yield, "status"])
@@ -537,6 +554,10 @@ def _tick(deps: Deps) -> dict:
         if not held:
             return refuse("lock", "skipped: previous tick running", "clock.lock is held")
         rec["gates"].append({"gate": "lock", "ok": True, "detail": "clock.lock taken"})
+        ok, why = gate_interpreter(deps)
+        if not ok:
+            return refuse("interpreter", "skipped: interpreter", why)
+        rec["gates"].append({"gate": "interpreter", "ok": True, "detail": why})
         ok, why = gate_game(deps)
         if not ok:
             return refuse("game", "skipped: game", why)
@@ -608,6 +629,8 @@ def plan_tick(deps: Deps) -> dict:
     held = _lock_is_held(deps.lab / "clock.lock")
     gates.append({"gate": "lock", "ok": not held,
                   "detail": "a previous tick holds clock.lock" if held else "clock.lock free"})
+    py_ok, py_why = gate_interpreter(deps)
+    gates.append({"gate": "interpreter", "ok": py_ok, "detail": py_why})
     ok, why = gate_game(deps)
     gates.append({"gate": "game", "ok": ok, "detail": why})
     online = _online(deps)
@@ -629,14 +652,24 @@ def plan_tick(deps: Deps) -> dict:
                       f"held by {held_lease.get('owner')} but stale ({stale})" if stale else
                       f"held by {held_lease.get('owner')}")
     gates.append({"gate": "lease", "ok": lease_free, "detail": lease_line})
-    if lease_free:
-        r = deps.run([deps.py, "-m", "lab.cli", "next", "--dry-run"],
-                     env=_py_env(deps), cwd=deps.repo)
+    if not py_ok:
+        # Every probe below runs on this interpreter: a check that cannot see does
+        # not report a plan.
+        for name in JOBS:
+            jobs.append(_job(name, "unknown", f"not probed: {py_why}"))
+    elif lease_free:
+        argv = [deps.py, "-m", "lab.cli", "next", "--dry-run"]
+        r = deps.run(argv, env=_py_env(deps), cwd=deps.repo)
         pick = [x for x in (r.stdout or "").splitlines() if x.startswith("lab next →")]
-        resting = bool(pick) and pick[-1].startswith("lab next → —")
-        jobs.append(_job("campaign", "rest" if resting else "would run",
-                         (pick[-1] if pick else f"lab next --dry-run rc={r.returncode}")
-                         + f" · seed {SEED_BASE + n}; then lab verify", r.returncode))
+        if r.returncode != 0 or not pick:
+            jobs.append(_job("campaign", "unknown",
+                             f"planner probe failed: `{' '.join(argv[1:])}` (via {deps.py}) "
+                             f"rc={r.returncode}: {_last_line(r.stdout)}", r.returncode))
+        else:
+            resting = pick[-1].startswith("lab next → —")
+            jobs.append(_job("campaign", "rest" if resting else "would run",
+                             pick[-1] + f" · seed {SEED_BASE + n}; then lab verify",
+                             r.returncode))
         due, due_why = selftest_due(deps, now)
         jobs.append(_job("selftest", "would run" if due else "skipped",
                          ("lab selftest --if-due; " if due else "") + due_why))
@@ -646,7 +679,9 @@ def plan_tick(deps: Deps) -> dict:
 
     # CPU phase
     minutes, why = hunt_budget(deps, now)
-    if minutes is None:
+    if not py_ok:
+        pass                                   # recorded `unknown` above
+    elif minutes is None:
         jobs.append(_job("hunt", "skipped", f"no CPU budget: {why}"))
     elif not _slot_supports(deps, "LAB_HUNT_CLOCK"):
         jobs.append(_job("hunt", "skipped", "scripts/a05-hunt-slot.sh has no clock mode "
@@ -661,12 +696,19 @@ def plan_tick(deps: Deps) -> dict:
                      env=_slot_env(deps, LAB_HUNT_PLAN="1", LAB_HUNT_MINUTES=str(minutes)),
                      cwd=deps.repo)
         line = next((x for x in (r.stdout or "").splitlines() if x.startswith("clock-plan:")),
-                    f"clock-plan: slot plan rc={r.returncode}")
-        jobs.append(_job("hunt", "would run", f"{line[len('clock-plan: '):]} ({why})",
-                         r.returncode))
+                    None)
+        if r.returncode != 0 or line is None:
+            jobs.append(_job("hunt", "unknown",
+                             f"slot probe failed: `bash scripts/a05-hunt-slot.sh` (LAB_HUNT_PLAN=1) "
+                             f"rc={r.returncode}: {_last_line(r.stdout)}", r.returncode))
+        else:
+            jobs.append(_job("hunt", "would run", f"{line[len('clock-plan: '):]} ({why})",
+                             r.returncode))
     blocked = [g["gate"] for g in gates if not g["ok"] and g["gate"] != "lease"]
     return {"plan": True, "tick": n, "at": _iso(now), "gates": gates, "jobs": jobs,
-            "outcome": (f"would skip: {blocked[0]}" if blocked else "would run"),
+            "outcome": (f"would skip: {blocked[0]}" if blocked else
+                        "unknown: a probe failed" if any(j["decision"] == "unknown" for j in jobs)
+                        else "would run"),
             "next_tick": _iso(next_tick(now))}
 
 

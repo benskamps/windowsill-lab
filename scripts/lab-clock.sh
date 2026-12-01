@@ -19,4 +19,9 @@ export LAB_CLOCK_PY="$PY"
 export TMPDIR="${TMPDIR:-$HOME/.cache/wtmp}"; mkdir -p "$TMPDIR"
 cd "$REPO" || exit 1
 [ "$#" -eq 0 ] && set -- tick
+if [ ! -x "$PY" ]; then
+  # No interpreter, no clock: say so plainly rather than die as rc=127 somewhere deeper.
+  echo "lab-clock: REFUSED — interpreter $PY is missing or not executable (create $REPO/.venv, or set LAB_CLOCK_PY)" >&2
+  exit 78   # EX_CONFIG
+fi
 PYTHONPATH="$REPO/src${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m lab.clock "$@"

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import fcntl
 import json
+import sys
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -35,8 +36,9 @@ class FakeBox:
 
     def __init__(self, repo: Path, *, yielding=False, online=True, sync_ok=True,
                  next_mode="receipt", hunt_mode="receipt", selftest_mode="receipt",
-                 log_subjects="campaign: pass 345 2026-12-01 seed=1345"):
+                 log_subjects="campaign: pass 345 2026-12-01 seed=1345", dry_rc=0):
         self.repo = repo
+        self.dry_rc = dry_rc
         self.yielding, self.online, self.sync_ok = yielding, online, sync_ok
         self.next_mode, self.hunt_mode = next_mode, hunt_mode
         self.selftest_mode = selftest_mode
@@ -116,7 +118,9 @@ class FakeBox:
 
     def _next(self, argv, env):
         if "--dry-run" in argv:
-            return Done(0, "lab next → M05: would run `lab m05` (prereg-due)\n")
+            if self.dry_rc:
+                return Done(self.dry_rc, "bash: line 1: py: command not found")
+            return Done(0,"lab next → M05: would run `lab m05` (prereg-due)\n")
         if self.next_mode == "fail":
             return Done(1, "Traceback: boom\n")
         if self.next_mode == "rest":
@@ -196,9 +200,9 @@ def box(tmp_path):
     lab.mkdir()
 
     def make(now=datetime(2026, 12, 1, 15, 0, 5), lease=None, camgate=FakeCamgate,
-             hunt_max_minutes=100, **fake):
+             hunt_max_minutes=100, py=sys.executable, **fake):
         runner = FakeBox(repo, **fake)
-        deps = clock.Deps(repo=repo, lab=lab, py="py", now=lambda: now, run=runner,
+        deps = clock.Deps(repo=repo, lab=lab, py=py, now=lambda: now, run=runner,
                           lease=lease if lease is not None else FakeLease(),
                           camgate=camgate, sleep=lambda s: None,
                           hunt_max_minutes=hunt_max_minutes)
@@ -414,7 +418,7 @@ def test_plan_writes_nothing_and_runs_only_read_only_probes(box):
     assert runner.commits == [] and runner.staged == []
     names = {j["job"]: j for j in rec["jobs"]}
     assert set(names) == {"campaign", "selftest", "hunt"}
-    assert all(j["decision"].startswith("would") or j["decision"] in clock.DECISIONS
+    assert all(j["decision"].startswith("would") or j["decision"] in clock.PLAN_DECISIONS
                for j in rec["jobs"])
     text = clock.render_plan(rec)
     assert "game" in text and "lease" in text and "hunt" in text
@@ -464,6 +468,46 @@ def test_embers_hours_are_imported_from_camgate_not_copied(monkeypatch):
     assert deps.lease is None and "LAB_CLOCK_GPU_LEASE" in deps.lease_why
     # No copy of the hours lives in the clock.
     assert "20:00-21:00" not in (ROOT / "src/lab/clock.py").read_text(encoding="utf-8")
+
+
+def test_plan_reports_unknown_when_the_planner_probe_fails(box):
+    """A check that could not see must not report a plan (rc=127: no interpreter)."""
+    deps, runner = box(dry_rc=127)
+    plan = clock.tick(deps, plan=True)
+    c = job(plan, "campaign")
+    assert c["decision"] == "unknown" and c["rc"] == 127
+    assert "rc=127" in c["reason"] and "next --dry-run" in c["reason"]
+    assert "command not found" in c["reason"]                 # the output's last line
+    assert "would run" not in c["reason"]
+
+
+def test_a_real_tick_whose_planner_cannot_start_is_failed_not_ran(box):
+    deps, runner = box(next_mode="fail")
+    rec = clock.tick(deps)
+    assert job(rec, "campaign")["decision"] == "failed"
+
+
+@pytest.mark.parametrize("plan", [False, True])
+def test_a_missing_interpreter_is_refused_with_a_clear_reason(box, plan):
+    missing = str(box.repo / ".venv/bin/python3")             # the unit's interpreter, absent
+    deps, runner = box(py=missing)
+    rec = clock.tick(deps, plan=plan)
+    gate = next(g for g in rec["gates"] if g["gate"] == "interpreter")
+    assert gate["ok"] is False and missing in gate["detail"]
+    assert not runner.ran("-m lab.cli")                       # no probe, no job, started
+    assert not any("a05-hunt-slot.sh" in " ".join(a) for a in runner.argvs())
+    if plan:
+        assert rec["outcome"] == "would skip: interpreter"
+        assert job(rec, "campaign")["decision"] == "unknown"
+    else:
+        assert rec["outcome"] == "skipped: interpreter"
+        assert ledger(box.lab)[-1]["outcome"] == "skipped: interpreter"
+
+
+def test_default_interpreter_is_the_repos_venv(monkeypatch, tmp_path):
+    monkeypatch.delenv("LAB_CLOCK_PY", raising=False)
+    deps = clock.default_deps(repo=tmp_path, lab=tmp_path / "lab")
+    assert deps.py == str(tmp_path / ".venv/bin/python3")
 
 
 def test_a_slot_without_clock_or_plan_mode_is_never_started(box):
