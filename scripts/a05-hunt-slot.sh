@@ -17,8 +17,8 @@
 #   LAB_HUNT_LAB        runtime dir holding hunt.sector / hunt.stop / the logs  (~/.lab)
 #   LAB_HUNT_REPO       the windowsill-lab clone to publish from
 #   LAB_HUNT_PY         the interpreter that runs the hunt driver
-#   LAB_HUNT_GPU_LEASE  path to personal-infra's flywheel/gpu_lease.py; set on loam
-#                       by the unit, unset on a box with no lease (see THE LEASE RULE)
+#   LAB_HUNT_GPU_LEASE  RETIRED 2026-12-01 — ignored; if still set, one log line says
+#                       so (see THE LEASE RULE)
 set -u
 shopt -s nullglob   # an absent dossier must vanish from the `git add` list, not
                     # reach git as a literal unexpanded glob
@@ -70,29 +70,17 @@ log="$LAB/hunt-s${sector}-$(date +%F).log"
 [ "$sector" = "$preferred" ] \
   || echo "$(date -Is) sector $preferred is exhausted — the lane moves to sector $sector" >>"$log"
 
-# THE LEASE RULE. This hunt is CPU work (12 numpy workers for ~100 min), not GPU
-# work, so it does not HOLD personal-infra's GPU lease — holding it would defer
-# every GPU loop for the length of every slot. But the 03:02 slot sits inside
-# ember-climb's 02:45-06:30 window, and the climb measures SPEED arms ("every layer
-# on the GPU for a speed keep"): a 12-core numpy load under it turns its timings
-# into noise. The climb takes the lease for its whole run (flywheel.py, `gpu_lease
-# .hold`), so the lease is the one honest signal that the box is spoken for. A held,
-# live lease means this slot YIELDS — logged, exit 0, nothing hunted; the next slot
-# resumes the same checkpoint, so nothing is lost but time.
-# A guard that cannot see must refuse: when the lease is configured but cannot be
-# read, the slot is skipped and the unit goes red, rather than hunting blind. Unset
-# (a box with no lease, e.g. win's) means there is nothing to consult.
-GPU_LEASE="${LAB_HUNT_GPU_LEASE:-}"
-if [ -n "$GPU_LEASE" ]; then
-  if ! lease_out="$("${LAB_HUNT_LEASE_PY:-python3}" "$GPU_LEASE" status 2>&1)"; then
-    echo "$(date -Is) slot SKIPPED — cannot read the GPU lease ($GPU_LEASE): $(printf '%s' "$lease_out" | tail -1)" >>"$log"
-    exit 1
-  fi
-  if [ "$(printf '%s\n' "$lease_out" | head -1)" != "free (no lease)" ] \
-     && ! printf '%s\n' "$lease_out" | grep -q '^STALE: '; then
-    echo "$(date -Is) slot YIELDED — the GPU lease is held: $(printf '%s\n' "$lease_out" | head -1 | cut -c1-200)" >>"$log"
-    exit 0
-  fi
+# THE LEASE RULE — RETIRED 2026-12-01. This hunt is CPU work (12 numpy workers;
+# MAST downloads serial), and the GPU lease is personal-infra's signal for GPU
+# work. From PR #201 (2026-11-30) to 2026-12-01 the slot YIELDED whenever the lease
+# was held, which cost the 03:02 slot every night (25% of the schedule) while the
+# GPU campaign and deep lanes never consulted the lease at all (windowsill-machine
+# facts.json problem 7, "lease-asymmetry"). A CPU lane does not yield to a GPU
+# lease. LAB_HUNT_GPU_LEASE is now ignored; while the installed drop-in
+# (windowsill-hunt.service.d/20-gpu-lease.conf) still sets it, one line per slot
+# says so, so the leftover is visible until someone removes it.
+if [ -n "${LAB_HUNT_GPU_LEASE:-}" ]; then
+  echo "$(date -Is) note: LAB_HUNT_GPU_LEASE is set but ignored — the CPU hunt no longer yields to the GPU lease; remove windowsill-hunt.service.d/20-gpu-lease.conf" >>"$log"
 fi
 
 cd "$REPO" || exit 1

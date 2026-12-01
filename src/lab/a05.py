@@ -74,9 +74,11 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import json
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 
@@ -184,13 +186,133 @@ def hunt_slice(sector: int, n: int, already: set[str],
     ``recoveries`` section rather than counting against the slice.
     """
     tics = a04.sector_targets(sector, max_pages=max_pages)
-    pool = [t for t in tics if t not in already and t not in a04.RECOVERY_TARGETS]
-
-    def rank(tic: str) -> bytes:
-        return hashlib.sha256(f"{seed}|{tic}".encode()).digest()
-
-    chosen = sorted(pool, key=rank)[:n]
+    chosen = pick_slice(tics, n, already, seed)
     return len(tics), sorted(set(chosen) | set(a04.RECOVERY_TARGETS))
+
+
+def slice_rank(seed: int, tic: str) -> bytes:
+    """The consistent-hash rank of one TIC: a function of (seed, TIC) alone."""
+    return hashlib.sha256(f"{seed}|{tic}".encode()).digest()
+
+
+def pick_slice(tics, n: int, already, seed: int = DEFAULT_SEED) -> list[str]:
+    """The first ``n`` of ``tics`` by :func:`slice_rank`, minus ``already`` and
+    the recovery anchors. Pure: its only inputs are TIC strings, the seed and a
+    set of TIC strings, so no search result can reach the pick."""
+    pool = {t for t in tics if t not in already and t not in a04.RECOVERY_TARGETS}
+    return sorted(sorted(pool, key=lambda t: slice_rank(seed, t))[:max(0, n)])
+
+
+# ------------------------------------------------------------ frozen slices --
+#
+# THE FROZEN-SLICE RULE (2026-12-01). ``hunt_slice`` used to be called on EVERY
+# run of a checkpoint. MAST's page-capped enumeration (``a04.sector_targets``)
+# is not stable from one day to the next, so the top-n-by-hash moved, and
+# ``run_a05`` keeps only rows whose TIC is in THIS run's slice: checkpoint
+# ``a05-hunt-2026-09-09-s30`` banked 221 -> 585 rows while its in-slice count
+# FELL 182 -> 169, and no receipt published for twelve weeks. A slice is now
+# picked ONCE, written beside its checkpoint, and every later run resumes that
+# exact list. The selection inputs are TIC strings, the seed, the enumeration,
+# and the set of TICs already searched ELSEWHERE — never a row's outcome, SDE,
+# FAP, disposition or any other result field.
+
+#: Bump if the sidecar's shape changes; a reader refuses a schema it does not know.
+SLICE_SCHEMA = 1
+
+
+def slice_sidecar(checkpoint) -> Path:
+    """Where a checkpoint's frozen slice lives: ``<stem>.slice.json`` beside it.
+
+    Named by the checkpoint (same stem), so the two travel together, and it
+    deliberately does NOT end in ``.jsonl`` — every checkpoint glob
+    (``a05-hunt-*.jsonl``) and every row reader stays blind to it.
+    """
+    checkpoint = Path(checkpoint)
+    return checkpoint.with_name(checkpoint.stem + ".slice.json")
+
+
+def freeze_slice(*, sector: int, n: int, seed: int = DEFAULT_SEED,
+                 already=frozenset(), banked=(), enumerate_tics=None) -> dict:
+    """Decide a checkpoint's slice ONCE. Returns the sidecar record.
+
+    * **fresh** (nothing banked): enumerate, take the top ``n`` by
+      :func:`slice_rank` minus ``already``. Exactly the old ``hunt_slice``.
+    * **migrated** (a checkpoint that predates freezing): the slice is every
+      TIC the checkpoint already holds a row for — whatever the row says —
+      minus the recovery anchors and minus anything searched ELSEWHERE
+      (``already``). Each of those TICs entered the checkpoint because an
+      earlier run's hash rank picked it before any of its photons were read,
+      and no banked row is dropped for what it found, so the union is a
+      result-blind sample. If that leaves fewer than ``n``, top up from a
+      fresh enumeration by the same hash rank (excluding ``already`` and the
+      banked set); otherwise nothing is enumerated at all.
+
+    ``banked`` is an iterable of TIC STRINGS on purpose — the caller passes
+    ``row["tic"]`` and nothing else, so no result field can reach this rule.
+    """
+    banked_set = {str(t) for t in banked}
+    already = set(already)
+    if not banked_set:
+        tics = list(enumerate_tics(sector))
+        targets = pick_slice(tics, n, already, seed)
+        rule, n_enum, top_up = "fresh", len(tics), len(targets)
+    else:
+        kept = sorted(t for t in banked_set
+                      if t not in a04.RECOVERY_TARGETS and t not in already)
+        if len(kept) >= n:
+            targets, rule, n_enum, top_up = kept, "migrated", None, 0
+        else:
+            tics = list(enumerate_tics(sector))
+            extra = pick_slice(tics, n - len(kept), already | banked_set, seed)
+            targets = sorted(set(kept) | set(extra))
+            rule, n_enum, top_up = "migrated+topup", len(tics), len(extra)
+    return {
+        "schema": SLICE_SCHEMA,
+        "sector": int(sector),
+        "seed": int(seed),
+        "n_requested": int(n),
+        "n_enumerated": n_enum,
+        "rule": rule,
+        "banked_at_freeze": len(banked_set),
+        "topped_up": int(top_up),
+        "excluded_already": len(already),
+        "targets": targets,
+        "recoveries": sorted(a04.RECOVERY_TARGETS),
+        "frozen_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
+def frozen_slice_rule(record: dict) -> str:
+    """The receipt's ``slice_rule`` sentence for a frozen slice — honest about
+    how the list was made, because a migrated slice is not one enumeration's
+    top-n."""
+    base = (f"consistent-hash ranking, seed {record['seed']}, "
+            f"{record['excluded_already']} prior targets excluded; slice frozen "
+            f"at first run ({len(record['targets'])} targets)")
+    if record["rule"] == "migrated":
+        return (base + "; migrated: every TIC the pre-freeze checkpoint had "
+                "attempted (each hash-picked before its data were read), no "
+                "result field consulted")
+    if record["rule"] == "migrated+topup":
+        return (base + f"; migrated: pre-freeze attempted TICs + "
+                f"{record['topped_up']} topped up by hash rank")
+    return base
+
+
+def load_frozen_slice(path) -> dict | None:
+    """The sidecar at ``path``, or None if absent. A sidecar that exists but
+    cannot be read is an ERROR, never 'absent' — re-freezing over it would
+    silently move the slice, the very bug this file exists to stop."""
+    path = Path(path)
+    if not path.exists():
+        return None
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record.get("schema") != SLICE_SCHEMA or not isinstance(
+            record.get("targets"), list):
+        raise A05Error(f"frozen slice {path} has an unknown shape "
+                       f"(schema {record.get('schema')!r}) — refusing to "
+                       "re-pick over it")
+    return record
 
 
 # ------------------------------------------------------------------ loading --
@@ -621,7 +743,9 @@ def run_a05(sector: int = a04.DEFAULT_SECTOR, n_targets: int = 500,
             done_rows: list[dict] | None = None,
             on_row=None, pool_map=None,
             neighbours=None, sky_catalog=None,
-            progress=None, hunt_id: str = "") -> A05Result:
+            progress=None, hunt_id: str = "",
+            n_enumerated: int | None = None,
+            slice_rule: str | None = None) -> A05Result:
     """Run the survey pipeline; return an :class:`A05Result` for ``to_report``.
 
     Injectable seams (all default to the real thing):
@@ -673,12 +797,16 @@ def run_a05(sector: int = a04.DEFAULT_SECTOR, n_targets: int = 500,
     if targets is None:
         n_enumerated, targets = hunt_slice(sector, n_targets, already, seed)
     else:
-        n_enumerated = len(targets)
+        # A frozen slice states its own enumeration size (None when the slice
+        # was migrated without enumerating); a bare test slice falls back to
+        # its own length, as before.
+        if n_enumerated is None and slice_rule is None:
+            n_enumerated = len(targets)
         targets = sorted(targets)
     triage_n = max(1, len(targets))
     level = a05_stats.triage_level(triage_n)
-    slice_rule = (f"consistent-hash ranking, seed {seed}, "
-                  f"{len(already)} prior targets excluded")
+    slice_rule = slice_rule or (f"consistent-hash ranking, seed {seed}, "
+                                f"{len(already)} prior targets excluded")
 
     result = A05Result(
         sector=sector, seed=seed, slice_rule=slice_rule,
