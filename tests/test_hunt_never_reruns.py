@@ -237,17 +237,23 @@ def _lease_env(stub: Path) -> dict:
     return {"LAB_HUNT_GPU_LEASE": str(stub), "LAB_HUNT_LEASE_PY": sys.executable}
 
 
-def test_a_held_gpu_lease_makes_the_slot_yield(slot, tmp_path):
-    """ember-climb holds the lease 02:45-06:20 and times speed arms; the 03:02
-    slot must not lay 12 numpy workers under it.
+#
+# THE LEASE RULE was retired 2026-12-01: the hunt is a CPU lane and no longer
+# yields to personal-infra's GPU lease (it cost the 03:02 slot every night while
+# the GPU campaign and deep lanes never consulted the lease — facts.json problem
+# 7). These pin the retirement, so the installed drop-in that still sets
+# LAB_HUNT_GPU_LEASE cannot bring the yield back.
 
-    Seen red: delete THE LEASE RULE block and the runner is dispatched."""
+def test_a_held_gpu_lease_no_longer_makes_the_cpu_hunt_yield(slot, tmp_path):
+    """Seen red against the pre-2026-12-01 wrapper: the held lease YIELDED the
+    slot and the runner was never dispatched."""
     stub = _lease_stub(tmp_path, '{"owner": "flywheel:ember-climb", "pid": 1}'
                                  '\nVRAM unknown (nvidia-smi not answering)')
     proc = slot.run("hunt-2026-11-30-s30.json", extra_env=_lease_env(stub))
-    assert proc.returncode == 0
-    assert not slot.hunt_ran()
-    assert "YIELDED" in slot.log_text()
+    assert proc.returncode == 0, proc.stderr
+    assert slot.hunt_ran(), "the CPU hunt yielded to a GPU lease"
+    assert "YIELDED" not in slot.log_text()
+    assert "LAB_HUNT_GPU_LEASE is set but ignored" in slot.log_text()
 
 
 @pytest.mark.parametrize("text", [
@@ -261,11 +267,11 @@ def test_a_free_or_stale_lease_lets_the_slot_run(slot, tmp_path, text):
     assert slot.hunt_ran()
 
 
-def test_an_unreadable_lease_refuses_rather_than_hunting_blind(slot, tmp_path):
-    """A guard that cannot see must refuse: configured but unreadable is a skipped
-    slot and a red unit, never a silent pass."""
+def test_a_leftover_lease_path_cannot_block_the_hunt(slot, tmp_path):
+    """The lease is no longer consulted, so a dangling path in a leftover drop-in
+    is not a reason to skip the slot. Seen red against the pre-2026-12-01 wrapper
+    ('cannot read the GPU lease', non-zero exit, nothing hunted)."""
     env = {"LAB_HUNT_GPU_LEASE": str(tmp_path / "moved-away" / "gpu_lease.py")}
     proc = slot.run("hunt-2026-11-30-s30.json", extra_env=env)
-    assert proc.returncode != 0
-    assert not slot.hunt_ran()
-    assert "cannot read the GPU lease" in slot.log_text()
+    assert proc.returncode == 0, proc.stderr
+    assert slot.hunt_ran()
