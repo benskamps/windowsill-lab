@@ -34,10 +34,13 @@ Usage::
 
     python scripts/survey_paper_numbers.py            # the census
     python scripts/survey_paper_numbers.py --json     # the same, machine-readable
+    python scripts/survey_paper_numbers.py --paper    # the draft's frozen sample
+    python scripts/survey_paper_numbers.py --freeze --paper   # re-freeze, then edit the draft
 """
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import statistics
 import sys
@@ -56,11 +59,51 @@ from lab.a05_vocab import MACHINE_DISPOSITIONS  # noqa: E402
 #: census says which bar it counted against.
 INSENSITIVE_DEPTH = 0.01
 
+#: The survey draft and the frozen sample it describes. The draft is a methods
+#: paper over a FIXED set of receipts; the hunt keeps landing new ones on main
+#: unattended, and on 2026-12-02 one of those turned main red because the
+#: draft's test followed the live record. The paper now counts exactly the
+#: files named in SAMPLE. Re-freezing is a deliberate act: ``--freeze``, then
+#: edit the draft's numbers to the ``--paper`` census in the same commit.
+DRAFT = REPO / "docs" / "papers" / "2026-09-18-survey-methods-draft.md"
+SAMPLE = DRAFT.with_suffix(".sample.json")
 
-def census(hunts_dir: Path | None = None) -> dict:
-    """The paper's numbers, every one re-derived from receipt rows."""
+
+def paper_sample(path: Path = SAMPLE) -> frozenset:
+    """The receipt filenames the draft counts."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return frozenset(data["receipts"])
+
+
+def unsampled(hunts_dir: Path | None = None, path: Path = SAMPLE) -> list[str]:
+    """Committed receipts the draft does not count (newer than its sample)."""
     directory = hunts_dir if hunts_dir is not None else publish.HUNTS_DIR
-    accepted, refused, superseded = publish._accepted_hunt_receipts(directory)
+    named = paper_sample(path)
+    return sorted(p.name for p in directory.glob("*.json") if p.name not in named)
+
+
+def freeze(hunts_dir: Path | None = None, path: Path = SAMPLE) -> dict:
+    """Write every committed receipt as the paper's sample and return it."""
+    directory = hunts_dir if hunts_dir is not None else publish.HUNTS_DIR
+    data = {
+        "about": ("The hunt receipts the survey draft counts. Re-freeze with "
+                  "scripts/survey_paper_numbers.py --freeze and update the "
+                  "draft's numbers to the --paper census in the same commit."),
+        "draft": DRAFT.name,
+        "frozen_on": datetime.date.today().isoformat(),
+        "receipts": sorted(p.name for p in directory.glob("*.json")),
+    }
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return data
+
+
+def census(hunts_dir: Path | None = None, only=None) -> dict:
+    """The paper's numbers, every one re-derived from receipt rows.
+
+    ``only``: a set of receipt filenames (the paper's frozen sample); ``None``
+    counts every committed receipt (the live record)."""
+    directory = hunts_dir if hunts_dir is not None else publish.HUNTS_DIR
+    accepted, refused, superseded = publish._accepted_hunt_receipts(directory, only)
 
     searches = 0             # per-receipt counter SUM: work done
     row_identities: set[str] = set()
@@ -317,10 +360,27 @@ def main(argv: list[str] | None = None) -> int:
                         help="emit the census as JSON instead of prose")
     parser.add_argument("--hunts", type=Path, default=None,
                         help="a directory of hunt receipts (default: reports/hunts)")
+    parser.add_argument("--paper", action="store_true",
+                        help="print the census of the draft's frozen sample "
+                             "(what the paper says) instead of the live record")
+    parser.add_argument("--freeze", action="store_true",
+                        help="re-freeze the draft's sample to every committed receipt")
     args = parser.parse_args(argv)
 
-    numbers = census(args.hunts)
-    disagreements = _agrees_with_aggregator(numbers, args.hunts)
+    if args.freeze:
+        data = freeze(args.hunts)
+        print(f"froze {len(data['receipts'])} receipts into {SAMPLE.name}; "
+              "now update the draft's numbers to the census below")
+    # The reader-vs-aggregator check always runs on the live record: both read
+    # every committed receipt, so it cannot drift when a robot adds one.
+    live = census(args.hunts)
+    disagreements = _agrees_with_aggregator(live, args.hunts)
+    numbers = live
+    if args.paper:
+        numbers = census(args.hunts, paper_sample())
+        newer = unsampled(args.hunts)
+        print(f"PAPER SAMPLE ({SAMPLE.name}): {len(newer)} newer receipt(s) "
+              "not counted" + (": " + ", ".join(newer) if newer else ""))
 
     if args.json:
         print(json.dumps({"census": numbers, "disagreements": disagreements},
