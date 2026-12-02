@@ -4273,14 +4273,62 @@ def check_p01(report: dict) -> tuple[bool | None, str]:
                   + "; ".join(verdicts))
 
 
+#: The numbers ``a02.measure`` produces for one target, re-derived by
+#: check_a02 and compared with what the receipt claims. Relative tolerance only
+#: absorbs float noise between boxes (the 2026-12-01 re-derivation of all six
+#: committed A02 receipts differed from their claims by at most 3e-12).
+_A02_MEASURED = ("frequency_cpd", "period_days", "grid_frequency_cpd",
+                 "peak_amplitude", "noise_floor", "peak_over_floor",
+                 "control_peak_amplitude", "control_margin", "baseline_days")
+_A02_DERIVED = ("published_period_days", "abs_error_days", "rel_error",
+                "resolution_days", "resolution_beat_factor")
+_A02_FLAGS = ("within_resolution", "control_clear")
+_A02_REL_TOL = 1e-6
+
+
+def _a02_same(claimed, derived) -> bool:
+    """A claimed float agrees with its re-derivation (inf/nan compare as equal kinds)."""
+    if isinstance(claimed, bool) or not isinstance(claimed, (int, float)):
+        return False
+    claimed, derived = float(claimed), float(derived)
+    if math.isnan(derived) or math.isnan(claimed):
+        return math.isnan(derived) and math.isnan(claimed)
+    if math.isinf(derived) or math.isinf(claimed):
+        return claimed == derived
+    return math.isclose(claimed, derived, rel_tol=_A02_REL_TOL, abs_tol=1e-12)
+
+
+# Memoized on the PINNED bytes' SHA-256 plus the control seed plus the measuring
+# function itself, so a swapped or monkeypatched ``measure`` is a different key
+# and the cache never answers for code it did not run (the C03 witness rule).
+# Only called after the caller has hashed the bytes against the pin. The six
+# committed receipts share their light curves, and the mutation audit grades one
+# receipt hundreds of times, so without it every regrade re-ran the FFTs.
+@functools.lru_cache(maxsize=64)
+def _a02_measure_cached(measure, curve_from_blob, sha256: str, path: str,
+                        seed: int) -> tuple:
+    raw = Path(path).read_bytes()
+    curve = curve_from_blob(raw)
+    return tuple(measure(curve["t"], curve["f"], seed=seed).items())
+
+
 def check_a02(report: dict) -> tuple[bool | None, str]:
     """Re-derive every A02 period from the CACHED photometry and catalogue bytes.
 
     The check_a05 doctrine again: nothing the receipt asserts about a period is
     trusted. Each target's TESS product and its VSX response are located by the
     receipt's own basenames, pinned by SHA-256, re-read, re-transformed and
-    re-graded with the module's own bar — so a receipt whose numbers were edited
-    after the fact grades False rather than passing on its own say-so.
+    re-graded with the module's own bar — and then every number the receipt
+    CLAIMS for that target (the period, the control margin, the published
+    period, the error and resolution arithmetic, the two verdict flags, the
+    counts block) must equal the re-derivation. A receipt whose numbers were
+    edited after the fact grades False rather than passing on its own say-so.
+
+    Until 2026-12-01 the second half was missing: the check re-derived the
+    physics and graded THAT, but never compared it with the receipt, so a
+    receipt claiming RR Lyr at P=0.9 d still graded True and its false number
+    was what pot.json published. ``tests/test_mutation.py`` caught it as
+    "passed under every mutation — it verifies nothing".
 
     A missing cache is ``None`` (this box cannot re-derive; not evidence against
     the run). A pin that does not match is ``False`` — that is tampering, and it
@@ -4325,12 +4373,43 @@ def check_a02(report: dict) -> tuple[bool | None, str]:
         raw = fits_path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != phot.get("sha256"):
             return False, f"A02 photometry for {ident} does not match its receipt pin"
-        curve = a05_mod.curve_from_blob(raw)
-        meas = a02_mod.measure(curve["t"], curve["f"],
-                               seed=int(row.get("control_seed", 0)))
+        seed = row.get("control_seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            return False, f"A02 {ident}: receipt carries no integer control_seed"
+        meas = dict(_a02_measure_cached(a02_mod.measure, a05_mod.curve_from_blob,
+                                        str(phot.get("sha256")), str(fits_path),
+                                        int(seed)))
 
         error = abs(meas["period_days"] - published)
         resolution = a02_mod.rayleigh_period_resolution(published, meas["baseline_days"])
+
+        # ── the receipt's own claims, held to the re-derivation ──
+        derived = dict(meas)
+        derived.update({
+            "published_period_days": published,
+            "abs_error_days": error,
+            "rel_error": error / published,
+            "resolution_days": resolution,
+            "resolution_beat_factor": (resolution / error if error > 0
+                                       else float("inf")),
+        })
+        for key in _A02_MEASURED + _A02_DERIVED:
+            if not _a02_same(row.get(key), derived[key]):
+                return False, (f"A02 {ident}: receipt claims {key}={row.get(key)!r} "
+                               f"but the pinned bytes re-derive {derived[key]!r}")
+        if not _a02_same(vsx.get("period_days"), published):
+            return False, (f"A02 {ident}: receipt's VSX period "
+                           f"{vsx.get('period_days')!r} is not the pinned catalogue's "
+                           f"{published!r}")
+        if row.get("cadences") != meas["cadences"]:
+            return False, (f"A02 {ident}: receipt claims {row.get('cadences')!r} "
+                           f"cadences, the pinned light curve has {meas['cadences']}")
+        flags = {"within_resolution": bool(error <= resolution),
+                 "control_clear": bool(meas["control_margin"] >= a02_mod.CONTROL_MARGIN)}
+        for key in _A02_FLAGS:
+            if row.get(key) is not flags[key]:
+                return False, (f"A02 {ident}: receipt claims {key}={row.get(key)!r}, "
+                               f"the re-derivation says {flags[key]}")
         if error > resolution:
             return False, (f"A02 {ident}: re-derived P={meas['period_days']:.6f} d vs "
                            f"published {published:.6f} — off by {error:.2e} d, outside "
@@ -4345,6 +4424,18 @@ def check_a02(report: dict) -> tuple[bool | None, str]:
         verdicts.append(f"{ident} P={meas['period_days']:.6f} vs {published:.6f} "
                         f"(rel {error / published:.1e}, {beat:.0f}x inside resolution, "
                         f"control x{meas['control_margin']:.0f})")
+
+    counts = report.get("counts")
+    expected_counts = {
+        "declared": len([r for r in (report.get("targets") or []) if isinstance(r, dict)]),
+        "measured": len(rows),
+        "within_resolution": len(rows),
+        "control_clear": len(rows),
+    }
+    if not isinstance(counts, dict) or any(
+            counts.get(k) != v for k, v in expected_counts.items()):
+        return False, (f"A02 counts block {counts!r} does not match the targets it "
+                       f"summarises {expected_counts!r}")
 
     return True, (f"{len(rows)} known variables recovered blind from TESS photometry, "
                   f"graded against AAVSO VSX read only at grading time; every period "

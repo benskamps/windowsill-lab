@@ -94,12 +94,63 @@ RUNNER_SCHEDULER_OPTIONS = {
     # A03 pins its own event, band and chirp-mass grid; a scheduler seed would
     # not change the measurement, only pretend to.
     "A03": frozenset(),
-    "A04": frozenset(),
+    # A04 has taken `--seed` since it landed (2026-08-08): it is the
+    # consistent-hash key that picks which sector targets join the sample (the
+    # known planets are always added). Until 2026-12-01 it was listed here as
+    # seedless, so every scheduled A04 searched the SAME 24 targets under the
+    # default 2026 while the campaign claimed a fresh seed per pass.
+    "A04": frozenset({"seed"}),
     # The hunt driver names its own seed and slice; scheduler --seed/--device
     # would abort at its argparse.
     "A05": frozenset(),
     "I01": frozenset(),
+    # No seed parameter at all, listed so the gap is explicit rather than an
+    # absent key (tests/test_scheduler_seed.py holds this table to argparse):
+    #   C03, C05  exact integer arithmetic, nothing random to seed;
+    #   A07       a deterministic fit to cached JPL Horizons bytes;
+    #   A02       a fixed per-target control seed (1000 + index) inside
+    #             a02.run_a02, no CLI flag; `lab a02` takes no arguments;
+    #   P01       fixed per-sequence search seeds (1000/2000/3000 + i) inside
+    #             p01.run_p01, no CLI flag; `lab p01` takes no arguments.
+    # A scheduled run of any of these is a REPEAT of the same computation, not
+    # an independent sample; its receipt now says so (``scheduler.seed_applied``).
+    "C03": frozenset(),
+    "C05": frozenset(),
+    "A07": frozenset(),
+    "A02": frozenset(),
+    "P01": frozenset(),
 }
+
+#: Runners whose argparse would ACCEPT ``--seed`` but must not get the
+#: scheduler's. K02's flag is ``--seeds`` (the ensemble size), and argparse's
+#: prefix matching would silently read ``--seed 1346`` as 1346 ensemble members.
+SCHEDULER_SEED_REFUSED: dict[str, str] = {
+    "K02": "`--seed` would prefix-match `--seeds`, the ensemble SIZE",
+}
+
+
+def scheduler_option_values(args: Sequence[str]) -> dict:
+    """The ``--seed``/``--device`` values a scheduler put on ``lab next``.
+
+    ``{"seed": int, "device": str}`` with only the keys present. A seed that
+    is not an integer is kept as its string: recorded as given, never invented.
+    """
+    values: dict = {}
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        for name in ("seed", "device"):
+            if arg.startswith(f"--{name}="):
+                values[name] = arg.split("=", 1)[1]
+            elif arg == f"--{name}" and i + 1 < len(args):
+                values[name] = args[i + 1]
+        i += 1
+    if "seed" in values:
+        try:
+            values["seed"] = int(values["seed"])
+        except (TypeError, ValueError):
+            pass
+    return values
 
 
 # ── Pre-registered runs (planner v4, 2026-11-30) ─────────────────────────────
@@ -998,6 +1049,57 @@ def plan_turn(
         "frontier_idle_reason": ALL_CANARY_REASON if all_canary else None,
     })
     return chosen, decision
+
+
+#: Idle means rest (2026-12-01). When the board holds nothing but canaries
+#: (``frontier_idle``) the planner still names the best one, but the scheduler
+#: runs at most this many of them per LOCAL day; every other idle turn runs
+#: nothing and says so. Before this, ``frontier_idle`` was only recorded: on
+#: 12-01 passes 343-345 published A07, A02 and M06 canaries back to back, each
+#: receipt carrying ``frontier_idle: true`` and none of them able to change a
+#: verdict (in 160 measured passes a canary changed exactly zero). One a day
+#: keeps the regression pulse alive at a quarter of the cost and noise.
+#:
+#: Applied OUTSIDE :func:`plan_turn` on purpose: a rest turn writes no receipt,
+#: so there is nothing for ``check_planned_decision`` to re-derive, and the
+#: pure scoring law (and every planned block already on the ledger) stays as it
+#: is. Only the canary class rests. An open frontier, a due prereg, a never-run
+#: rung, a null retry or the hunt on the board means ``frontier_idle`` is false
+#: and the turn always runs.
+CANARIES_PER_LOCAL_DAY = 1
+
+
+def canary_rest_reason(
+    decision: Mapping,
+    canary_stamps: Iterable[str],
+    now: datetime | None = None,
+    tz=None,
+) -> str | None:
+    """Why this idle turn should run nothing, or ``None`` to let it run.
+
+    ``canary_stamps`` are the ``generated_at`` stamps of receipts the SCHEDULER
+    wrote for a verified canary (their planned block names the chosen mid's
+    class ``verified-canary``); manual runs and frontier work never count.
+    ``tz`` is the local zone whose calendar day is the budget (default: this
+    box's), matching the campaign's anchored local hours and its report dates.
+    """
+    if not decision.get("frontier_idle"):
+        return None
+    if now is None:
+        now = datetime.now(timezone.utc)
+    today = now.astimezone(tz).date()
+    ran_today = []
+    for stamp in canary_stamps:
+        parsed = _parse_stamp(stamp)
+        if parsed is not None and parsed.astimezone(tz).date() == today:
+            ran_today.append(parsed)
+    if len(ran_today) < CANARIES_PER_LOCAL_DAY:
+        return None
+    return (f"resting: the board is canaries only and {len(ran_today)} canary "
+            f"run(s) already landed today ({today.isoformat()} local; budget "
+            f"{CANARIES_PER_LOCAL_DAY} a day) — idle means rest, nothing runs "
+            f"until a frontier, prereg, never-run or null-retry candidate "
+            f"appears or the day turns")
 
 
 def filter_scheduler_options(

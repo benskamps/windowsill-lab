@@ -358,7 +358,11 @@ def _capture_run_a05(mod, monkeypatch, tmp_path):
 
     monkeypatch.setattr(mod.a05, "run_a05", _fake_run_a05)
     monkeypatch.setattr(mod, "Pool", _StubPool)
-    monkeypatch.setattr(mod, "prior_targets", lambda: set())
+    monkeypatch.setattr(mod, "prior_targets", lambda exclude=None: set())
+    # The slice is frozen in main() now (not inside run_a05), so the first
+    # run of a fresh checkpoint enumerates: keep that offline.
+    monkeypatch.setattr(mod.a04, "sector_targets",
+                        lambda sector, max_pages=8, **_: ["11", "22", "33"])
     monkeypatch.setattr(
         mod, "find_checkpoint",
         lambda sector, hunt_id: ("hunt-test-s2",
