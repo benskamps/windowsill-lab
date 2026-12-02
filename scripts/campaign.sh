@@ -2,7 +2,9 @@
 # campaign.sh — Windowsill's "run constantly" loop.  (Loam, 2026-07-22 night shift.)
 #
 # Continuously:  sync main → run one experiment (the open milestone via `lab next`,
-# with a FRESH INDEPENDENT SEED each pass) → publish the feed → re-grade every
+# handing it a fresh seed each pass; only runners that take a seed get it — see
+# curriculum.RUNNER_SCHEDULER_OPTIONS — and each receipt's `scheduler` block
+# records the seed and whether it reached the run) → publish the feed → re-grade every
 # promoted milestone (`lab verify`; a red grade withholds the commit) → commit +
 # push-retry → sleep → repeat.  Reuses the nightly's on-main / pull-rebase /
 # push-retry guards so it is safe alongside the other room and the page-mirror bot.
@@ -326,9 +328,11 @@ while :; do
     # anyway.
     publishable=1
     # `lab next` writes this file only when it DECLARES an idle turn: every
-    # eligible experiment is unchanged since its last receipt (planner v5), so
-    # it ran nothing on purpose. Removed first so a marker can never outlive
-    # the pass that wrote it.
+    # eligible experiment is unchanged since its last receipt (planner v5), or
+    # the board is canaries only and today's one canary already ran (idle means
+    # rest), so it ran nothing on purpose and exited 0. Line 1 is the reason;
+    # a rest turn adds its decision record as line 2 (JSON). Removed first so a
+    # marker can never outlive the pass that wrote it.
     idle_marker="$STATE_DIR/next.idle"
     rm -f "$idle_marker"
     if ! LAB_NEXT_IDLE_FILE="$idle_marker" \
@@ -355,7 +359,11 @@ while :; do
         # to groundskeeper/checks/freshness.py after 18h. A pass that produced
         # nothing WITHOUT declaring it still does not beat.
         : > "$STATE_DIR/campaign.published" 2>/dev/null || true
-        log "campaign: pass $iter — idle: every experiment is unchanged since its last run; nothing to publish"
+        # The marker's first line is `lab next`'s own reason, so the log says
+        # WHICH idle this was: every rerun gated (v5), or a canaries-only board
+        # resting after today's one canary (idle means rest, 2026-12-01).
+        idle_why="$(head -n 1 "$idle_marker" 2>/dev/null | cut -c 1-400)"
+        log "campaign: pass $iter — idle: ${idle_why:-lab next declared nothing to run}; nothing to publish"
       else
         log "campaign: pass $iter — nothing changed"
       fi
