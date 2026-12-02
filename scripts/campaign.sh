@@ -208,6 +208,18 @@ safe_pull_rebase(){
   fi
   return 1
 }
+# Push, and on a lost race rebase (with the derived-feed regeneration above) and
+# try again — four attempts. A function, not an inline loop, so the lab clock
+# (src/lab/clock.py, docs/design/lab-clock.md) runs this code rather than a copy:
+#   LAB_CAMPAIGN_LIB=1 . scripts/campaign.sh && push_retry
+push_retry(){
+  local _
+  for _ in 1 2 3 4; do   # attempt counter is unused by design
+    if git push -q >/dev/null 2>&1; then return 0; fi
+    safe_pull_rebase || return 1
+  done
+  return 1
+}
 trap 'log "campaign: signal — stopping after pass $iter"; exit 0' INT TERM
 
 # Seconds until the soonest next LOCAL H:00:00 strictly in the future, over a
@@ -381,12 +393,7 @@ while :; do
         -- pot.json physics-latest.json reports/ >/dev/null 2>&1; then
         log "campaign: pass $iter — commit failed"
       else
-        pushed=0
-        for _ in 1 2 3 4; do   # attempt counter is unused by design
-          if git push -q >/dev/null 2>&1; then pushed=1; break; fi
-          safe_pull_rebase || break
-        done
-        if [ "$pushed" -eq 1 ]; then
+        if push_retry; then
           # Heartbeat for the estate watcher, touched here and on a DECLARED
           # idle pass (the `nothing changed` branch above). Everything else
           # this loop writes moves on a REFUSED pass too — the counter advances,

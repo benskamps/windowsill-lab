@@ -1,0 +1,35 @@
+# The one lab clock — systemd USER service (docs/design/lab-clock.md).
+# A oneshot per tick, fired ONLY by windowsill-clock.timer: no [Install] section,
+# so it never runs at boot and there is no boot pass and no catch-up.
+#
+# REPO COPY ONLY. Nothing here installs, enables or restarts anything. Cutover is a
+# human step, after this PR and #203/#204 merge (design doc, "Cutover"):
+#   systemctl --user disable --now windowsill-campaign.service windowsill-hunt.timer
+#   rm ~/.config/systemd/user/windowsill-hunt.service.d/20-gpu-lease.conf
+#   cp scripts/windowsill-clock.{service,timer} ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now windowsill-clock.timer
+[Unit]
+Description=Windowsill Lab — the one lab clock (one tick: gates, GPU phase, CPU phase, one commit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/projects/windowsill-lab/scripts/lab-clock.sh tick
+# Longest honest tick: GPU phase (a pass, plus the selftest's own 3600 s ceiling on
+# the 21:00 tick) then the hunt, whose budget the clock clips to end >=10 min before
+# the next tick. Under the 6 h spacing, so a wedged tick dies before the next fires.
+TimeoutStartSec=5h40min
+Environment=TMPDIR=%h/.cache/wtmp
+Environment=LAB_CAMPAIGN_DEVICE=cuda
+# This box's hunt is the clock's CPU phase; `lab next` must not pick A05 too
+# (same reason as windowsill-campaign.service's line).
+Environment=LAB_NEXT_SKIP=A05
+# personal-infra's pieces, located the way the hunt's lease drop-in located the lease.
+# Unset or unimportable = the guard cannot see, so it refuses: the GPU phase defers
+# (lease) or the hunt is skipped (Ember's hours). It never runs blind.
+Environment=LAB_CLOCK_GPU_LEASE=%h/projects/personal-infra/flywheel/gpu_lease.py
+Environment=LAB_CLOCK_CAMGATE=%h/projects/personal-infra/cam/camgate.py
+# ~/.local/bin is not on a user unit's default PATH; an unreadable game-yield
+# refuses the tick (`skipped: game`), so name it rather than hope.
+Environment=LAB_CLOCK_GAME_YIELD=%h/.local/bin/game-yield
