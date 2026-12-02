@@ -218,14 +218,29 @@ mkdir -p "$(dirname "$LOG")"
     echo "── done (FAILED: verify failed)"
     exit 1
   fi
+  # verify passed HERE because this box has the cache; CI will not. Carry every
+  # input a new receipt pins into evidence/<m>/<sha12>/ and stage it with the
+  # receipt (lab/evidence.py; the 2026-12-01 A07 red main). A refusal means the
+  # receipt cannot be re-derived off this box — withhold it like a failed verify.
+  if ! "{PY}" -m lab.cli carry-evidence --stage; then
+    echo "WITHHELD: 'lab carry-evidence' refused — a receipt pins bytes that cannot travel with it."
+    git reset -q -- evidence/ 2>/dev/null || true
+    restore_campaign_paths
+    echo "── done (FAILED: evidence could not be carried)"
+    exit 1
+  fi
   # Stage the feed + the WHOLE reports/ tree (recursive) so every permanent
   # per-run report (reports/<date>-<slug>.html/.json) lands, not just latest.html.
   git add pot.json physics-latest.json 2>/dev/null || true
   git add -A reports/ 2>/dev/null || true
-  if git diff --cached --quiet -- pot.json physics-latest.json reports/; then
+  # evidence/ joins the commit only when carry-evidence staged something there
+  # (`git commit --only -- evidence/` errors on a clone that has none).
+  evidence_path=""
+  git diff --cached --quiet -- evidence/ 2>/dev/null || evidence_path="evidence/"
+  if git diff --cached --quiet -- pot.json physics-latest.json reports/ evidence/; then
     echo "nothing changed"
   else
-    git commit --only -m "nightly: $(date -u +%F)" -- pot.json physics-latest.json reports/
+    git commit --only -m "nightly: $(date -u +%F)" -- pot.json physics-latest.json reports/ $evidence_path
     # On rejection, remote advanced under us: rebase and retry, don't hammer a
     # push that can only be rejected again.
     pushed=0
@@ -451,13 +466,30 @@ if ($LASTEXITCODE -ne 0) {
     Log "-- done (FAILED: verify failed)"
     exit 1
 }
+# verify passed HERE because this box has the cache; CI will not. Carry every
+# input a new receipt pins into evidence/<m>/<sha12>/ and stage it with the
+# receipt (lab/evidence.py; the 2026-12-01 A07 red main). A refusal means the
+# receipt cannot be re-derived off this box -- withhold it like a failed verify.
+& '__PY__' -m lab.cli carry-evidence --stage 2>&1 | LogCmd
+if ($LASTEXITCODE -ne 0) {
+    Log "WITHHELD: 'lab carry-evidence' refused -- a receipt pins bytes that cannot travel with it."
+    git reset -q -- evidence/ 2>&1 | LogCmd
+    Restore-CampaignPaths
+    Log "-- done (FAILED: evidence could not be carried)"
+    exit 1
+}
 # Stage the feed + the WHOLE reports/ tree (recursive) so every permanent
 # per-run report (reports/<date>-<slug>.html/.json) lands, not just latest.html.
 git add pot.json physics-latest.json 2>&1 | LogCmd
 git add -A reports/ 2>&1 | LogCmd
-git diff --cached --quiet -- pot.json physics-latest.json reports/
+# evidence/ joins the commit only when carry-evidence staged something there
+# (`git commit --only -- evidence/` errors on a clone that has none).
+$commitPaths = @('pot.json', 'physics-latest.json', 'reports/')
+git diff --cached --quiet -- evidence/
+if ($LASTEXITCODE -ne 0) { $commitPaths += 'evidence/' }
+git diff --cached --quiet -- pot.json physics-latest.json reports/ evidence/
 if ($LASTEXITCODE -ne 0) {
-    git commit --only -m "nightly: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'))" -- pot.json physics-latest.json reports/ 2>&1 | LogCmd
+    git commit --only -m "nightly: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'))" -- $commitPaths 2>&1 | LogCmd
     $pushSucceeded = $false
     $conflicts = 0
     for ($i = 1; $i -le 4; $i++) {

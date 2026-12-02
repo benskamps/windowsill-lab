@@ -88,6 +88,23 @@ def main():
     if "verify" in argv:
         return int(os.environ.get("STUB_VERIFY_RC", "0"))
 
+    if "carry-evidence" in argv:
+        # The real one copies box-cached bytes a new receipt pins into
+        # evidence/<m>/<sha12>/ and stages them (lab/evidence.py); it refuses with
+        # rc 1 when a pin cannot travel. STUB_CARRY_FILE stands in for a carry.
+        rc = int(os.environ.get("STUB_CARRY_RC", "0"))
+        if rc:
+            print("stub: carry-evidence REFUSED", file=sys.stderr)
+            return rc
+        rel = os.environ.get("STUB_CARRY_FILE", "")
+        if rel and "--stage" in argv:
+            import subprocess
+            dest = root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text("carried bytes", encoding="utf-8")
+            subprocess.run(["git", "add", "--", rel], cwd=str(root), check=True)
+        return 0
+
     if "selftest" in argv:
         # The real one runs pytest, writes a SCRATCH record under LAB_HOME, and
         # — on the ONE pass per UTC day it is due — files its verdict as a
@@ -140,7 +157,8 @@ class Campaign:
         self.home, self.stubpath, self.bash = home, stubpath, bash
 
     def run_pass(self, next_rc=0, verify_rc=0, selftest_rc=0, seed_base=1000,
-                 selftest_receipt=False, dry=False, next_quiet=""):
+                 selftest_receipt=False, dry=False, next_quiet="",
+                 carry_rc=0, carry_file=""):
         """One real pass of the loop. MAX_ITERS=1 exits before any sleep."""
         env = dict(os.environ,
                    HOME=str(self.home),
@@ -158,7 +176,9 @@ class Campaign:
                    STUB_NEXT_QUIET=next_quiet,
                    STUB_VERIFY_RC=str(verify_rc),
                    STUB_SELFTEST_RC=str(selftest_rc),
-                   STUB_SELFTEST_RECEIPT="1" if selftest_receipt else "")
+                   STUB_SELFTEST_RECEIPT="1" if selftest_receipt else "",
+                   STUB_CARRY_RC=str(carry_rc),
+                   STUB_CARRY_FILE=carry_file)
         env.pop("LAB_CAMPAIGN_HOURS", None)
         env.pop("LAB_CAMPAIGN_DRY", None)
         if dry:
@@ -469,4 +489,43 @@ def test_a_stale_idle_marker_cannot_vouch_for_a_later_pass(campaign):
 
 def test_a_dry_idle_pass_does_not_beat(campaign):
     campaign.run_pass(next_quiet="declared", dry=True)
+    assert not campaign.heartbeat()
+
+
+# --- receipts carry their pinned bytes (2026-12-01: A07 red on main) ----------
+
+def test_carried_evidence_rides_in_the_same_commit_as_the_receipt(campaign):
+    """Pass 343 committed a receipt pinning bytes only the box had; CI graded it
+    [fail]. Whatever `lab carry-evidence --stage` puts in the index must land in
+    the pass commit beside the receipt — `git commit --only` drops anything its
+    pathspec does not name."""
+    carried = "evidence/a07/0123456789ab/horizons-501.txt"
+    proc = campaign.run_pass(carry_file=carried)
+    assert campaign.head_subject().startswith("campaign: pass 1 "), proc.campaign_log
+    pushed = campaign.pushed_files()
+    assert carried in pushed, proc.campaign_log
+    assert "reports/receipts/run-seed1001.json" in pushed
+    assert campaign.is_runnable()
+
+
+def test_a_pass_with_nothing_to_carry_still_commits_without_an_evidence_dir(campaign):
+    """The seed clone has no evidence/ at all: naming it in the --only pathspec
+    would fail the commit outright, so it joins only when something is staged."""
+    before = campaign.commit_count()
+    proc = campaign.run_pass()
+    assert campaign.commit_count() == before + 1, proc.campaign_log
+    assert not any(p.startswith("evidence/") for p in campaign.files_at_head())
+
+
+def test_a_refused_carry_withholds_the_publish(campaign):
+    """verify passes on the box that HAS the cache; a receipt whose pinned bytes
+    cannot travel is exactly the commit that turns main red. Withhold it."""
+    before = campaign.commit_count()
+    proc = campaign.run_pass(carry_rc=1)
+    assert campaign.commit_count() == before, (
+        f"a refused carry still committed: {campaign.head_subject()!r}")
+    assert "carry-evidence refused" in proc.campaign_log
+    assert "publishing withheld" in proc.campaign_log
+    assert "reports/receipts/run-seed1001.json" not in campaign.files_at_head()
+    assert campaign.is_runnable()
     assert not campaign.heartbeat()
