@@ -558,6 +558,10 @@ Usage:
   lab publish         write the committed pot.json — feeds the windowsill
   lab backfill        copy ~/.lab history into reports/ under permanent names
   lab verify [IDs]    re-derive verified milestones from their reports (CI gate)
+  lab carry-evidence [--stage] [--dry-run] [REPORT.json ...]
+                      copy the box-cached bytes that new/changed receipts pin
+                      into evidence/<m>/<sha12>/ so CI can re-derive them
+                      (the campaign runs this before every commit)
   lab selftest        run pytest once and file a committed receipt for the
                       feed's per-machine `tests` map — including whether the
                       GPU-gated tests actually executed on this box
@@ -1789,6 +1793,12 @@ def _main(argv=None):
         # it reds. Callers must not act on it: a failing suite is recorded, never
         # allowed to revert or block a science run that already graded clean.
         return 0 if record["status"] == "pass" else 1
+
+    if cmd == "carry-evidence":
+        # The campaign's commit step: copy the box-cached bytes any new receipt
+        # pins into evidence/ so CI can re-derive it (see lab/evidence.py).
+        from . import evidence
+        return evidence.main(args[1:])
 
     if cmd == "verify":
         from . import checks

@@ -133,7 +133,13 @@ def test_campaign_git_operations_are_limited_to_owned_paths():
     assert f"git reset -q -- {owned}" in script
     assert "git reset -q 2>/dev/null" not in script
     assert "git commit -q --only" in script
-    assert f"-- {owned} >/dev/null" in script
+    # The commit pathspec is the owned paths, plus evidence/ only when
+    # carry-evidence staged into it (lab/evidence.py) — never anything else.
+    assert "commit_paths=(pot.json physics-latest.json reports/)" in script
+    assert ("git diff --cached --quiet -- evidence/ 2>/dev/null "
+            "|| commit_paths+=(evidence/)") in script
+    assert script.count('-- "${commit_paths[@]}" >/dev/null') == 2
+    assert f"-- {owned} >/dev/null" not in script, "a commit bypasses set_commit_paths"
 
 
 def test_campaign_verify_gates_publication_between_run_and_staging():
@@ -145,6 +151,21 @@ def test_campaign_verify_gates_publication_between_run_and_staging():
     stage = loop.index("git add -- pot.json physics-latest.json")
     assert run < gate < stage
     assert "verify failed; publishing withheld" in script
+
+
+def test_campaign_carries_pinned_evidence_after_verify_before_staging():
+    """2026-12-01: a receipt pinned bytes only this box had and CI graded A07
+    [fail]. The carry must run on the publishing path (after verify) and before
+    the commit is assembled, and a refusal must withhold like a failed verify."""
+    script = (ROOT / "scripts" / "campaign.sh").read_text(encoding="utf-8")
+    loop = _loop_body()
+    assert '"$PY" -m lab.cli carry-evidence --stage' in script
+    gate = loop.index("-m lab.cli verify")
+    carry = loop.index("elif ! carry_evidence; then")
+    stage = loop.index("git add -- pot.json physics-latest.json")
+    assert gate < carry < stage
+    refused = loop.index("carry-evidence refused")
+    assert loop.index("withhold_pass", refused) < stage
 
 
 def test_campaign_withheld_pass_restores_owned_paths_for_the_next_pass():

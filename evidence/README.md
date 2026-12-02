@@ -41,3 +41,21 @@ and would put gigabytes in a public repo to no benefit, because A05's claim is a
   filename; the A02 receipts from 2026-09-06 and 2026-09-09 pin this copy.
 * `a07/` — the four JPL Horizons hourly vector tables (Io, Europa, Ganymede,
   Callisto; 2026-01-01 to 2026-05-01, ~567 KB each) pinned by the A07 receipts.
+* `a07/<sha12>/` — the Linux box's copies of the same four tables (#207). They
+  differ from the top-level copies only in the Horizons fetch-date header line,
+  and the receipts from 2026-08-30, 2026-09-03 and 2026-12-01 pin these bytes.
+
+## How bytes get here now
+
+Robots no longer leave this to a human. After `lab verify` passes and before
+staging, the campaign (`scripts/campaign.sh`) and the generated nightly runners
+call `lab carry-evidence --stage` (`src/lab/evidence.py`): for every new or
+changed report it lists the inputs `checks._evidence_path` will look up, and for
+any pin with no byte-matching copy here it copies the box's cached file to
+`<m>/<sha256[:12]>/<name>` and stages it in the same commit as the receipt. It
+never overwrites, never copies bytes that miss the pin, refuses files over
+10 MiB, and copies nothing at all if any pin is refused — in which case the pass
+is withheld rather than publishing a receipt CI cannot re-derive.
+
+`tests/test_evidence.py` is the CI half: every committed A02/A07 pin must have a
+byte-matching copy here, so a gap fails the commit that introduces it.

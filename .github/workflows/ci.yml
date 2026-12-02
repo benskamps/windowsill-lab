@@ -31,7 +31,7 @@ jobs:
           python-version: "3.11"
       - run: pip install pytest
       - name: Pipeline + contract tests
-        run: PYTHONPATH=src pytest tests/test_publish.py tests/test_checks.py tests/test_schema.py tests/test_setup.py tests/test_web_growth_forms.py tests/test_receipt.py tests/test_m14_release.py
+        run: PYTHONPATH=src pytest tests/test_publish.py tests/test_checks.py tests/test_schema.py tests/test_setup.py tests/test_web_growth_forms.py tests/test_receipt.py tests/test_m14_release.py tests/test_evidence.py
       - name: Verify milestones reproduce their numbers
         run: PYTHONPATH=src python -m lab.cli verify
       - name: pot.json is in sync with MILESTONES.md

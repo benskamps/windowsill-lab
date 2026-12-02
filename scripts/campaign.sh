@@ -64,6 +64,23 @@ fi
 passes=0
 log(){ echo "$(date -u +%FT%TZ) $*" >> "$LOG"; }
 
+# A receipt that pins bytes CI does not have turns main red: on 2026-12-01 pass 343
+# pinned Loam's cached Horizons tables, CI found only the committed copies (one
+# header line different), and A07 graded [fail] on main for a day (#207 fixed it by
+# hand). `lab carry-evidence` copies every such input into evidence/<m>/<sha12>/ and
+# stages it, so the bytes travel in the SAME commit as the receipt. It refuses (rc 1,
+# nothing copied) when a pin cannot be satisfied — and then the pass must not publish.
+carry_evidence(){
+  "$PY" -m lab.cli carry-evidence --stage >> "$LOG" 2>&1
+}
+
+# The commit pathspec. evidence/ joins only when carry_evidence staged something:
+# `git commit --only -- evidence/` errors outright on a clone with no evidence/ yet.
+set_commit_paths(){
+  commit_paths=(pot.json physics-latest.json reports/)
+  git diff --cached --quiet -- evidence/ 2>/dev/null || commit_paths+=(evidence/)
+}
+
 # pot.json and physics-latest.json are DERIVED: both boxes rebuild them from the same
 # committed receipts every pass, so their contents collide by construction on any
 # concurrent publish. On 2026-07-31 BOTH files conflicted on the same replay — the
@@ -110,7 +127,7 @@ resolve_by_regeneration(){
   # this loop did not author. campaign commits only ever touch these paths.
   ahead_paths="$(git diff --name-only origin/main...HEAD 2>/dev/null)"
   if [ -n "$ahead_paths" ] && printf '%s\n' "$ahead_paths" \
-    | grep -qv -e '^pot\.json$' -e '^physics-latest\.json$' -e '^reports/'; then
+    | grep -qv -e '^pot\.json$' -e '^physics-latest\.json$' -e '^reports/' -e '^evidence/'; then
     log "campaign: ERROR unpushed commits touch paths outside the campaign's own ($(printf '%s' "$ahead_paths" | tr '\n' ' ')); not auto-resolving"
     return 1
   fi
@@ -140,18 +157,26 @@ resolve_by_regeneration(){
     log "campaign: ERROR regeneration failed after conflict; clone left for inspection"
     return 1
   fi
+  # The hard-sync dropped any evidence/ our unpushed commits carried; our receipts
+  # are back on top, so carry their pinned bytes again from the box cache.
+  if ! carry_evidence; then
+    git reset -q -- evidence/ 2>/dev/null || true
+    log "campaign: ERROR carry-evidence refused after regeneration (see log); not committing"
+    return 1
+  fi
   if ! git add -- pot.json physics-latest.json >/dev/null 2>&1 \
     || ! git add -A -- reports/ >/dev/null 2>&1; then
-    git reset -q -- pot.json physics-latest.json reports/ 2>/dev/null || true
+    git reset -q -- pot.json physics-latest.json reports/ evidence/ 2>/dev/null || true
     log "campaign: ERROR staging the regenerated feeds failed"
     return 1
   fi
-  if git diff --cached --quiet -- pot.json physics-latest.json reports/ 2>/dev/null; then
+  if git diff --cached --quiet -- pot.json physics-latest.json reports/ evidence/ 2>/dev/null; then
     log "campaign: conflict resolved by regeneration — upstream already carried this state"
     return 0
   fi
+  set_commit_paths
   if ! git commit -q --only -m "campaign: reconcile pass $iter — regenerated pot.json + physics-latest.json after conflict" \
-    -- pot.json physics-latest.json reports/ >/dev/null 2>&1; then
+    -- "${commit_paths[@]}" >/dev/null 2>&1; then
     log "campaign: ERROR reconcile commit failed"
     return 1
   fi
@@ -356,14 +381,21 @@ while :; do
       publishable=0
       log "campaign: pass $iter — verify failed; publishing withheld"
       withhold_pass
+    elif ! carry_evidence; then
+      # verify passed HERE because this box has the cache; CI will not. A receipt
+      # whose pinned bytes cannot ride along is the red-main commit — withhold it.
+      publishable=0
+      git reset -q -- evidence/ 2>/dev/null || true
+      log "campaign: pass $iter — carry-evidence refused (pinned inputs cannot travel with the receipt); publishing withheld"
+      withhold_pass
     fi
     if [ "$publishable" -eq 0 ]; then
       : # withheld above — nothing staged this pass
     elif ! git add -- pot.json physics-latest.json >/dev/null 2>&1 \
       || ! git add -A -- reports/ >/dev/null 2>&1; then
-      git reset -q -- pot.json physics-latest.json reports/ 2>/dev/null || true
+      git reset -q -- pot.json physics-latest.json reports/ evidence/ 2>/dev/null || true
       log "campaign: pass $iter — staging campaign-owned paths failed"
-    elif git diff --cached --quiet -- pot.json physics-latest.json reports/ 2>/dev/null; then
+    elif git diff --cached --quiet -- pot.json physics-latest.json reports/ evidence/ 2>/dev/null; then
       if [ -f "$idle_marker" ] && [ -z "${LAB_CAMPAIGN_DRY:-}" ]; then
         # A declared idle turn beats, exactly as the reader's empty queue does:
         # the lane synced, looked, verified clean and honestly found nothing
@@ -380,7 +412,7 @@ while :; do
         log "campaign: pass $iter — nothing changed"
       fi
     elif [ -n "${LAB_CAMPAIGN_DRY:-}" ]; then
-      if git reset -q -- pot.json physics-latest.json reports/ 2>/dev/null; then
+      if git reset -q -- pot.json physics-latest.json reports/ evidence/ 2>/dev/null; then
         log "campaign: pass $iter — DRY, ran+rendered, campaign paths left unstaged"
       else
         log "campaign: pass $iter — DRY, failed to unstage campaign paths"
@@ -389,8 +421,9 @@ while :; do
       # Ledger dates in LOCAL time to match report dating (publish.today_local);
       # log() lines carry the UTC stamp alongside.
       pass_day="$(date +%F)"
+      set_commit_paths
       if ! git commit -q --only -m "campaign: pass $iter $pass_day seed=$seed" \
-        -- pot.json physics-latest.json reports/ >/dev/null 2>&1; then
+        -- "${commit_paths[@]}" >/dev/null 2>&1; then
         log "campaign: pass $iter — commit failed"
       else
         if push_retry; then
