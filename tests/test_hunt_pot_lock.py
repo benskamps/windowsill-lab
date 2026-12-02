@@ -89,7 +89,11 @@ def _driver(tmp_path, monkeypatch, *, grade=True):
     monkeypatch.setattr(mod, "LAB_HOME", lab_home)
     monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(mod, "Pool", lambda _n: _StubPool())
-    monkeypatch.setattr(mod, "prior_targets", lambda: set())
+    monkeypatch.setattr(mod, "prior_targets", lambda exclude=None: set())
+    # The first run of a fresh checkpoint freezes its slice from an enumeration
+    # (a05.freeze_slice); keep it offline.
+    monkeypatch.setattr(mod.a04, "sector_targets",
+                        lambda sector, max_pages=8, **_: ["11", "22", "33"])
     monkeypatch.setattr(mod, "floor_history", lambda: ())
     monkeypatch.setattr(mod, "provenance",
                         lambda: {"machine": "test", "code_sha": "",
