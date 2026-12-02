@@ -564,11 +564,20 @@ def run_cadence() -> tuple[str | None, int]:
 # same change — the page and this constant must not disagree about whether the
 # rotation is real.
 CADENCE: dict = {
-    "expected_interval_h": 3,
+    # 2026-12-01: windows-cuda dark since 09-09; one machine, 4 passes/day
+    # (Ben asked every status line be true today). linux-rocm runs 03/09/15/21
+    # local, so the declared schedule is every 6 h. It was 3 h from the arming
+    # ceremony (2026-08-03) while both boxes alternated.
+    "expected_interval_h": 6,
+    # BOTH machines stay declared, so last_by_machine keeps publishing
+    # windows-cuda's silence rather than quietly forgetting the box.
     "machines": ["windows-cuda", "linux-rocm"],
     # Arming ceremony 2026-08-02 (Ben's approval): win task re-registered
     # 00/06/12/18 and linux-rocm filing turns the same day. First full
-    # armed day is the 3rd — the declared cadence starts there.
+    # armed day is the 3rd — the declared cadence starts there. Left at the
+    # arming date on the 6 h re-declaration: it is the on-switch for
+    # publishing a declared cadence at all (cadence_is_effective), not the
+    # start of this interval, and nothing grades history against it.
     "effective_from": "2026-08-03",
 }
 
@@ -1218,8 +1227,9 @@ def _hunt_receipt_counters(receipt: dict) -> dict:
 
 
 def _accepted_hunt_receipts(
-        directory: Path) -> tuple[list[tuple[str, Path, dict]],
-                                  list[dict], list[dict]]:
+        directory: Path,
+        only: "set[str] | frozenset[str] | None" = None,
+) -> tuple[list[tuple[str, Path, dict]], list[dict], list[dict]]:
     """Accepted hunt receipts as ``(date, path, receipt)`` rows, plus the
     refused and superseded listings.
 
@@ -1227,8 +1237,15 @@ def _accepted_hunt_receipts(
     planner's hunt seam must count from the same accepted set — two readers
     drifted apart on 2026-08-14 (the schema-1 survey receipt fed the pot but
     not the planner) and the survey slot silently vanished.
+
+    ``only`` restricts the walk to a named set of receipt filenames: a paper
+    that describes a FIXED sample (the survey draft's ``.sample.json``) counts
+    exactly those files, so a robot landing a new receipt cannot change what
+    the paper says. Supersession is decided inside the named set too.
     """
     paths = sorted(directory.glob("*.json"))
+    if only is not None:
+        paths = [p for p in paths if p.name in only]
     accepted: list[tuple[str, Path, dict]] = []
     refused: list[dict] = []
     for path in paths:

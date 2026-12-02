@@ -289,6 +289,42 @@ def _prereg_due() -> list[str]:
     return curriculum.prereg_due(pairs)
 
 
+def _scheduled_canary_stamps(days: int = 2) -> list[str]:
+    """``generated_at`` of recent receipts the SCHEDULER wrote for a canary.
+
+    A receipt counts when its ``public_receipt.planned`` block names a chosen
+    mid whose scoreboard class is ``verified-canary``: the planner's own record
+    of why that run happened. Manual runs carry no planned block and never
+    count. Only receipts whose filename date (local, ``publish.today_local``)
+    is within ``days`` of today are decoded, so this stays cheap as the ledger
+    grows; ``curriculum.canary_rest_reason`` narrows to the exact local day.
+    """
+    from datetime import date as _date, timedelta as _td
+    from . import publish as publish_mod
+    stamps: list[str] = []
+    receipts_dir = publish_mod.RECEIPTS_DIR
+    if not receipts_dir.exists():
+        return stamps
+    floor = (_date.today() - _td(days=days)).isoformat()
+    for path in sorted(receipts_dir.glob("run-*.json")):
+        date, _turn, _slug = publish_mod._split_receipt_stem(
+            path.stem[len("run-"):])
+        if not date or date < floor:
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        planned = (data.get("public_receipt") or {}).get("planned") or {}
+        chosen = planned.get("chosen")
+        cls = next((e.get("cls") for e in planned.get("scoreboard") or []
+                    if isinstance(e, dict) and e.get("mid") == chosen), None)
+        stamp = data.get("generated_at")
+        if cls == "verified-canary" and isinstance(stamp, str):
+            stamps.append(stamp)
+    return stamps
+
+
 def _planner_ledger() -> tuple[list[tuple[str, str]], dict[str, list[float]]]:
     """``(records, durations)`` from the committed receipts ledger in ONE read.
 
@@ -1290,6 +1326,7 @@ def _run_next(args, dry, lock_path=None):
     reason = ""
     idle = False
     planned_decision: dict | None = None
+    rest_decision: dict | None = None
     option_key: str | None = None
     if open_mid is not None and has_runner:
         gate_reason = (curriculum.hardware_gate_reason(open_mid)
@@ -1345,6 +1382,16 @@ def _run_next(args, dry, lock_path=None):
                     reason = (f"{why} — {decision['reason']} "
                               f"(graded by {entry['prereg']})")
                     planned_decision = decision
+                elif pick is not None and pick in RUNNERS and (
+                        rest := curriculum.canary_rest_reason(
+                            decision, _scheduled_canary_stamps())):
+                    # Idle means rest: the board is canaries only and today's
+                    # canary already ran. The decision is still disclosed (the
+                    # log line and the idle marker carry it); nothing runs.
+                    idle = True
+                    decision["rest"] = rest
+                    rest_decision = decision
+                    reason = f"{why} — {decision['reason']} — {rest}"
                 elif pick is not None and pick in RUNNERS:
                     mid, subcmd = pick, RUNNERS[pick]
                     reason = f"{why} — {decision['reason']}"
@@ -1395,8 +1442,20 @@ def _run_next(args, dry, lock_path=None):
             reason = f"{why} — rotation unavailable ({exc}) — M01 heartbeat"
     label = mid or "—"
     target_mid = mid or "M01"
+    requested = curriculum.scheduler_option_values(passthrough)
     passthrough, dropped = filter_scheduler_options(
         option_key or target_mid, passthrough)
+    # What the receipt says about the scheduler's knobs: the values this turn
+    # was handed and whether each one reached the runner. A runner that takes
+    # no seed is recorded as such (``seed_applied: false``), never given one.
+    scheduler_block = None
+    if requested:
+        scheduler_block = {
+            "seed": requested.get("seed"),
+            "device": requested.get("device"),
+            "seed_applied": "seed" in requested and "--seed" not in dropped,
+            "device_applied": "device" in requested and "--device" not in dropped,
+        }
     option_note = (
         f" · ignored unsupported scheduler option(s): {', '.join(dropped)}"
         if dropped else ""
@@ -1419,7 +1478,16 @@ def _run_next(args, dry, lock_path=None):
         # silently produced nothing. Unset for manual runs, never on a dry run.
         marker = os.environ.get("LAB_NEXT_IDLE_FILE")
         if marker and not dry:
-            Path(marker).write_text(reason + "\n", encoding="utf-8")
+            body = reason + "\n"
+            if rest_decision is not None:
+                # A rest turn's decision record: no receipt carries it, so the
+                # marker does (line 2, one JSON object).
+                body += json.dumps(
+                    {k: rest_decision.get(k) for k in
+                     ("planner", "chosen", "reason", "frontier_idle", "rest",
+                      "scoreboard")},
+                    sort_keys=True, default=str) + "\n"
+            Path(marker).write_text(body, encoding="utf-8")
         return 0
     if dry:
         print(
@@ -1433,17 +1501,18 @@ def _run_next(args, dry, lock_path=None):
         f"lab next → {label}: running `lab {subcmd}` "
         f"({reason}){option_note}"
     )
-    if planned_decision is None:
-        return main([subcmd, *passthrough])
     # A scheduled receipt carries its own selection rationale (the compact
-    # `planned` block); the seam is armed around exactly this one dispatch and
-    # cleared in the finally so a manual run can never inherit it.
+    # `planned` block) and the scheduler knobs it was handed (the `scheduler`
+    # block); both seams are armed around exactly this one dispatch and
+    # cleared in the finally so a manual run can never inherit them.
     from . import receipt as receipt_mod
     receipt_mod.set_planned_decision(planned_decision)
+    receipt_mod.set_scheduler_options(scheduler_block)
     try:
         return main([subcmd, *passthrough])
     finally:
         receipt_mod.clear_planned_decision()
+        receipt_mod.clear_scheduler_options()
 
 
 def _quick_guard(ns):

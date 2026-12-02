@@ -19,6 +19,17 @@
 #   LAB_HUNT_PY         the interpreter that runs the hunt driver
 #   LAB_HUNT_GPU_LEASE  RETIRED 2026-12-01 — ignored; if still set, one log line says
 #                       so (see THE LEASE RULE)
+#   LAB_HUNT_MINUTES    the runner's soft budget (default 100). The lab clock passes
+#                       its clipped budget here (src/lab/clock.py).
+#   LAB_HUNT_CLOCK      set = driven by the lab clock (docs/design/lab-clock.md). Every
+#                       gate below still holds, but the clock owns the git side of its
+#                       tick (one sync before, ONE commit after): no pull, no staging,
+#                       no commit, no push, and pot.json is never restored here. The
+#                       outcome is printed on stdout as `clock-result: <decision>
+#                       <reason>` (+ `clock-receipt: PATH` on a graded run).
+#   LAB_HUNT_PLAN       set = the clock's `tick --plan` probe: print the sector this
+#                       slot would hunt as `clock-plan: ...` and exit. Runs nothing,
+#                       writes nothing (no lock file, no log line).
 set -u
 shopt -s nullglob   # an absent dossier must vanish from the `git add` list, not
                     # reach git as a literal unexpanded glob
@@ -26,10 +37,22 @@ shopt -s nullglob   # an absent dossier must vanish from the `git add` list, not
 LAB="${LAB_HUNT_LAB:-$HOME/.lab}"
 REPO="${LAB_HUNT_REPO:-$HOME/projects/windowsill-lab}"
 PY="${LAB_HUNT_PY:-$REPO/.venv/bin/python}"
+MINUTES="${LAB_HUNT_MINUTES:-100}"
+CLOCK="${LAB_HUNT_CLOCK:-}"
+PLAN="${LAB_HUNT_PLAN:-}"
+# The clock's ledger reads these; outside clock mode they print nothing.
+result(){ [ -n "$CLOCK" ] && echo "clock-result: $*"; return 0; }
 
-[ -e "$LAB/hunt.stop" ] && exit 0
-exec 9>"$LAB/hunt.lock"
-flock -n 9 || exit 0   # a hunt is already running — one hunt per slot per box
+if [ -e "$LAB/hunt.stop" ]; then
+  [ -n "$PLAN" ] && echo "clock-plan: skipped — $LAB/hunt.stop is present"
+  result "skipped $LAB/hunt.stop is present"
+  exit 0
+fi
+if [ -z "$PLAN" ]; then
+  exec 9>"$LAB/hunt.lock"
+  # a hunt is already running — one hunt per slot per box
+  flock -n 9 || { result "skipped a hunt is already running (hunt.lock held)"; exit 0; }
+fi
 
 # THE LANE RULE. `hunt.sector` is a PREFERENCE, not an order. When the runner finds
 # a sector's enumerable window consumed it records the sector in
@@ -62,11 +85,22 @@ pick_sector(){
   return 1
 }
 if ! sector=$(pick_sector); then
+  if [ -n "$PLAN" ]; then
+    echo "clock-plan: rest — every assigned sector is in $LAB/hunt-exhausted"
+    exit 0
+  fi
+  result "rest lane consumed — every assigned sector is in hunt-exhausted"
   echo "$(date -Is) lane consumed — every assigned sector is in $LAB/hunt-exhausted; standing down, nothing hunted (drop a line from hunt-exhausted or add a sector to hunt-sectors to hunt again)" \
     >>"$LAB/hunt-s${preferred}-$(date +%F).log"
   exit 0
 fi
 log="$LAB/hunt-s${sector}-$(date +%F).log"
+if [ -n "$PLAN" ]; then
+  moved=""
+  [ "$sector" = "$preferred" ] || moved=" (preferred $preferred is exhausted)"
+  echo "clock-plan: sector $sector$moved --minutes $MINUTES"
+  exit 0
+fi
 [ "$sector" = "$preferred" ] \
   || echo "$(date -Is) sector $preferred is exhausted — the lane moves to sector $sector" >>"$log"
 
@@ -93,6 +127,10 @@ cd "$REPO" || exit 1
 # 119-124, ~33h, on 2026-08-17/18 with both units green. So the two paths differ:
 # a pushed receipt takes pot.json WITH it, and any other exit restores pot.json.
 restore_pot(){
+  # Clock mode: pot.json may carry THIS tick's campaign pass, and the runner only
+  # writes pot.json on a graded, published path — so there is nothing of the
+  # hunt's own to undo, and reverting would destroy the other job's work.
+  [ -n "$CLOCK" ] && return 0
   git diff --quiet -- pot.json 2>/dev/null && return 0
   git checkout -- pot.json 2>>"$log" \
     && echo "$(date -Is) pot.json restored — nothing of this run is being published" >>"$log"
@@ -201,13 +239,19 @@ reconcile_dead_run(){
       && echo "$(date -Is) orphan receipt from a killed run filed with the log -> $LAB/ungraded/$(basename "$orphan")" >>"$log"
   done
   [ "$found" -eq 1 ] || return 0
+  # Clock mode: the clock refuses a dirty clone before any job runs, so a dirty
+  # pot.json at this point is this tick's campaign pass, never a dead run's.
+  [ -n "$CLOCK" ] && return 0
   git diff --quiet -- pot.json 2>/dev/null && return 0
   git checkout -- pot.json 2>>"$log" \
     && echo "$(date -Is) pot.json restored — it was left dirty by a run that never committed" >>"$log"
 }
 reconcile_dead_run
 
-if ! safe_pull_rebase; then
+# Clock mode: the clock synced once at the top of its tick (campaign.sh's
+# safe_pull_rebase, with regeneration) — a second pull mid-tick would rebase
+# under the campaign pass the clock is about to commit.
+if [ -z "$CLOCK" ] && ! safe_pull_rebase; then
   echo "$(date -Is) slot SKIPPED — refusing to hunt against an unsynced clone" >>"$log"
   exit 1
 fi
@@ -222,7 +266,7 @@ echo "$(date -Is) slot start — sector $sector" >>"$log"
 # Remember where this run starts and read only from there.
 log_mark=$(wc -l <"$log" 2>/dev/null || echo 0)
 PYTHONPATH="$REPO/src" "$PY" "$REPO/scripts/a05_hunt.py" \
-  --sector "$sector" --n 200 --minutes 100 >>"$log" 2>&1
+  --sector "$sector" --n 200 --minutes "$MINUTES" >>"$log" 2>&1
 rc=$?
 echo "$(date -Is) runner exit $rc" >>"$log"
 run_log="$(tail -n +$((log_mark + 1)) "$log")"
@@ -251,6 +295,7 @@ receipt="$(printf '%s\n' "$run_log" | sed -n 's|^receipt -> ||p' | tail -1)"
 # Proof 1: the runner exited 0.
 if [ "$rc" -ne 0 ]; then
   echo "$(date -Is) runner failed rc=$rc — nothing of this run is published" >>"$log"
+  result "failed runner exit $rc"
   quarantine_receipt
   restore_pot
   exit "$rc"
@@ -270,10 +315,12 @@ if [ -z "$receipt" ] || [ ! -f "$receipt" ]; then
   # two-way collapse into ABSENT / MALFORMED / PRESENT (warden, 2026-08-16).
   if printf '%s\n' "$run_log" | grep -q '^\[budget\] soft wall reached'; then
     echo "$(date -Is) runner stopped on its soft budget and banked a checkpoint — no receipt is due; resuming next slot" >>"$log"
+    result "ran-no-receipt soft budget stop after ${MINUTES} min; checkpoint banked, resumes next tick"
     restore_pot
     exit 0
   fi
   echo "$(date -Is) no receipt path in this run's log — nothing staged" >>"$log"
+  result "failed runner exited 0 with no receipt and no budget stop"
   restore_pot
   exit 1
 fi
@@ -281,12 +328,26 @@ fi
 # mean nothing) and False (a real failure) stay local with the log — win's contract.
 if ! printf '%s\n' "$run_log" | grep -q '^check_a05: True'; then
   echo "$(date -Is) no positive grade in this run's log — receipt NOT pushed" >>"$log"
+  result "ran-no-receipt no positive grade (check_a05 not True); receipt filed with the logs"
   quarantine_receipt
   restore_pot
   exit 0
 fi
 
 stem="$(basename "$receipt" .json)"
+
+# Clock mode stops here: the run graded, and the clock stages this receipt, its
+# dossiers and pot.json into the tick's ONE commit (THE STAGING RULE still holds:
+# the path is the one the runner printed).
+if [ -n "$CLOCK" ]; then
+  echo "$(date -Is) graded — left for the lab clock's commit" >>"$log"
+  result "ran graded check_a05 True"
+  echo "clock-receipt: $receipt"
+  for rendered in "reports/hunts/dossiers/${stem}"-tic*.html; do
+    echo "clock-dossier: $rendered"
+  done
+  exit 0
+fi
 
 # A lead's rendered dossier is named <receipt stem>-tic<id>.html and is cited by the
 # receipt that ships it, so it has to travel WITH that receipt. The 2026-08-18 lead

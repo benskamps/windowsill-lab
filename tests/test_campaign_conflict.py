@@ -310,3 +310,17 @@ def test_counter_never_walks_backwards_from_a_stale_ledger(lab):
 
     proc = lab.source_and_run(win, 'echo "ITER=$iter"')
     assert "ITER=77" in proc.stdout, f"{proc.stdout}\n{proc.stderr}"
+
+
+def test_push_retry_rebases_past_a_lost_race_and_lands(lab):
+    """``push_retry`` is the loop's push-with-recovery, lifted into a function so
+    the lab clock calls the same code instead of a copy (docs/design/lab-clock.md)."""
+    win, loam = _seed(lab)
+    lab.publish(loam, "run-2026-08-01-loam-m01.json")
+    lab.publish(win, "run-2026-08-01-win-m01.json", push=False)
+
+    proc = lab.source_and_run(win, 'push_retry; echo "RC=$?"')
+
+    assert "RC=0" in proc.stdout, proc.campaign_log
+    _git_ok(win, "fetch", "-q", "origin")
+    assert _git_ok(win, "rev-parse", "HEAD") == _git_ok(win, "rev-parse", "origin/main")
