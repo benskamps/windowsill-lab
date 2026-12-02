@@ -148,27 +148,94 @@ def _receipt(tmp_path, monkeypatch, *, tamper=False):
     import hashlib
     vsx_sha = hashlib.sha256(blob).hexdigest()
     fits_sha = hashlib.sha256((fits_dir / "curve.fits").read_bytes()).hexdigest()
+    # The row exactly as run_a02 writes it: the measurement plus its grading
+    # arithmetic, so the honest fixture is one the grader must pass.
+    meas = a02.measure(t, f, seed=1)
+    error = abs(meas["period_days"] - period)
+    resolution = a02.rayleigh_period_resolution(period, meas["baseline_days"])
+    row = {
+        "ident": "Fixture", "outcome": "measured",
+        "vsx": {"period_days": period,
+                "provenance": {"cache_file": "vsx-Fixture.json",
+                               "sha256": "0" * 64 if tamper else vsx_sha}},
+        "photometry": {"cache_file": "curve.fits", "sha256": fits_sha},
+        **meas,
+        "published_period_days": period,
+        "abs_error_days": error,
+        "rel_error": error / period,
+        "resolution_days": resolution,
+        "within_resolution": bool(error <= resolution),
+        "resolution_beat_factor": resolution / error if error > 0 else float("inf"),
+        "control_clear": bool(meas["control_margin"] >= a02.CONTROL_MARGIN),
+    }
     receipt = {
         "experiment": "A02-variable-star-recovery",
-        "targets": [{
-            "ident": "Fixture", "outcome": "measured", "control_seed": 1,
-            "vsx": {"period_days": period,
-                    "provenance": {"cache_file": "vsx-Fixture.json",
-                                   "sha256": "0" * 64 if tamper else vsx_sha}},
-            "photometry": {"cache_file": "curve.fits", "sha256": fits_sha},
-            # A period the run never measured — the grader must ignore it.
-            "period_days": 999.0,
-        }],
+        "counts": {"declared": 1, "measured": 1, "within_resolution": 1,
+                   "control_clear": 1},
+        "targets": [row],
     }
     return receipt, checks
 
 
-def test_the_grader_ignores_the_receipts_own_number(tmp_path, monkeypatch):
+def test_the_grader_re_derives_and_reports_its_own_measurement(tmp_path, monkeypatch):
     receipt, checks = _receipt(tmp_path, monkeypatch)
     ok, detail = checks.check_a02(receipt)
     assert ok is True, detail
-    assert "999.0" not in detail, "the grader quoted the receipt instead of re-deriving"
     assert "0.249" in detail, "the grader must report the period it measured itself"
+
+
+# Until 2026-12-01 the grader re-derived the period and then IGNORED the
+# receipt's own claim (the old test here asserted exactly that, with a claimed
+# period of 999 d grading True). Re-deriving is half of verifying; a receipt's
+# published number that is never compared with the re-derivation is unchecked.
+@pytest.mark.parametrize("key,value", [
+    ("period_days", 999.0),
+    ("frequency_cpd", 1.0),
+    ("control_margin", 1e6),
+    ("published_period_days", 0.5),
+    ("resolution_beat_factor", 1e9),
+    ("within_resolution", False),
+    ("cadences", 3),
+])
+def test_the_grader_refuses_a_claim_the_bytes_do_not_make(tmp_path, monkeypatch,
+                                                          key, value):
+    receipt, checks = _receipt(tmp_path, monkeypatch)
+    receipt["targets"][0][key] = value
+    ok, detail = checks.check_a02(receipt)
+    assert ok is False, f"an edited {key} graded {ok}: {detail}"
+    assert key in detail
+
+
+def test_the_grader_refuses_a_counts_block_its_targets_do_not_add_up_to(
+        tmp_path, monkeypatch):
+    receipt, checks = _receipt(tmp_path, monkeypatch)
+    receipt["counts"]["declared"] = 6
+    ok, detail = checks.check_a02(receipt)
+    assert ok is False and "counts" in detail
+
+
+def test_the_committed_a02_receipt_grades_and_its_edit_does_not():
+    """On the real ledger: the newest committed A02 receipt re-derives from the
+    committed evidence/a02 bytes, and the same receipt with one period edited
+    is refused. Before 2026-12-01 the edited copy graded True."""
+    import copy
+    import pathlib
+
+    from lab import checks
+    root = pathlib.Path(__file__).resolve().parents[1]
+    path = root / "reports" / "receipts" / "run-2026-12-01-0911-a02.json"
+    if not path.exists():
+        pytest.skip("committed A02 receipt not in this checkout")
+    receipt = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        ok, detail = checks.check_a02(receipt)
+    except checks.EvidenceNotHere as exc:
+        pytest.skip(f"A02 evidence not here: {exc}")
+    assert ok is True, detail
+    edited = copy.deepcopy(receipt)
+    edited["targets"][0]["period_days"] = 0.9
+    ok, detail = checks.check_a02(edited)
+    assert ok is False and "period_days" in detail
 
 
 def test_a_broken_pin_is_false_never_a_shrug(tmp_path, monkeypatch):

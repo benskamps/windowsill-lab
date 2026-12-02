@@ -564,11 +564,20 @@ def run_cadence() -> tuple[str | None, int]:
 # same change — the page and this constant must not disagree about whether the
 # rotation is real.
 CADENCE: dict = {
-    "expected_interval_h": 3,
+    # 2026-12-01: windows-cuda dark since 09-09; one machine, 4 passes/day
+    # (Ben asked every status line be true today). linux-rocm runs 03/09/15/21
+    # local, so the declared schedule is every 6 h. It was 3 h from the arming
+    # ceremony (2026-08-03) while both boxes alternated.
+    "expected_interval_h": 6,
+    # BOTH machines stay declared, so last_by_machine keeps publishing
+    # windows-cuda's silence rather than quietly forgetting the box.
     "machines": ["windows-cuda", "linux-rocm"],
     # Arming ceremony 2026-08-02 (Ben's approval): win task re-registered
     # 00/06/12/18 and linux-rocm filing turns the same day. First full
-    # armed day is the 3rd — the declared cadence starts there.
+    # armed day is the 3rd — the declared cadence starts there. Left at the
+    # arming date on the 6 h re-declaration: it is the on-switch for
+    # publishing a declared cadence at all (cadence_is_effective), not the
+    # start of this interval, and nothing grades history against it.
     "effective_from": "2026-08-03",
 }
 
