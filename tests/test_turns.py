@@ -565,14 +565,25 @@ def test_the_concept_line_is_on_the_page():
     # The machines got their own rung in the 2026-09-04 voice pass: the fact was
     # the buried tail of a governance sentence, and it is now a line of its own
     # WITH its exception rendered beside it (see drawMachines / #sowhat-boxes).
-    assert "Two computers in a house work the same experiment ladder" in html
+    # 2026-12-01 one-page pass: "Two computers in a house work..." read as two
+    # boxes working now, three months into one of them being dark. The line
+    # says the lab HAS two, and #sowhat-boxes says how many are running.
+    assert "The lab has two computers on one experiment ladder" in html
     # Amended later the same day: the hero may claim the SCHEDULE, never the
     # delivered rate. Three hours between turns is eight a day; the feed last
     # carried eight on 2026-08-13 with both boxes running, and about four since
     # windows-cuda went quiet. Naming the quiet box explains the shortfall; it
     # does not license asserting the rate. Guarded in web/honest-state.test.mjs
     # by "no line on the page asserts a delivered cadence".
-    assert "a turn scheduled every three hours, around the clock" in html
+    # ("around the clock" left with the 2026-12-01 pass: with one box dark it
+    # read as a delivered claim, which is the thing this test forbids.)
+    # The number is the producer's declared interval (CADENCE), not a literal:
+    # the static word must match it, and the page rewrites it from the feed.
+    words = ["zero", "one", "two", "three", "four", "five", "six", "seven",
+             "eight", "nine", "ten", "eleven", "twelve"]
+    iv = publish.CADENCE["expected_interval_h"]
+    assert f'a turn scheduled every <span class="iv-word">{words[iv]}</span> hours' in html
+    assert f'on a <span class="iv-word">{words[iv]}</span>-hour schedule' in html
     assert 'id="sowhat-boxes"' in html, (
         "the hero asserts a cadence with no element to render the quiet box")
     for stale in ("A home machine keeps a night shift.",
@@ -587,7 +598,18 @@ def test_the_concept_line_is_on_the_page():
                   "Two machines in a house take the turns",
                   # Retired hours later on 2026-09-04: it asserted a DELIVERED
                   # rate the feed has not carried since 2026-08-13.
-                  "one turn every three hours, around the clock"):
+                  "one turn every three hours, around the clock",
+                  # Retired 2026-12-01: both stated two working boxes as the
+                  # present tense while windows-cuda had been quiet since 09-09.
+                  "Two computers in a house work the same experiment ladder",
+                  "Two computers in a house run small science around the clock",
+                  "a turn scheduled every three hours, around the clock",
+                  # Retired 2026-12-01 (later): the 3 h schedule was two boxes
+                  # alternating; with windows-cuda dark since 09-09 linux-rocm
+                  # runs alone, every 6 h. The number now comes from CADENCE.
+                  "a turn scheduled every three hours",
+                  "on a three-hour schedule",
+                  "on a three-hour\n"):
         assert stale not in html, f"stale concept line on the page: {stale!r}"
 
 

@@ -163,7 +163,7 @@
        now interleaved with what they describe: ambition, then the measurement
        panel, then the machine, then the shelf, and the reading key last of all
        — right against the plants it decodes. */
-    .sowhat-goal, .sowhat-machines, .sowhat-who, .sowhat-now, .sowhat-read { max-width:760px; }
+    .sowhat-goal, .sowhat-machines, .sowhat-now { max-width:760px; }
     .sowhat-machines {
       font-size:clamp(0.98rem, 1.9vw, 1.12rem); line-height:1.5;
       color:var(--text-secondary); margin-bottom:0.4rem;
@@ -174,15 +174,7 @@
       letter-spacing:-0.02em; margin-bottom:0.62rem;
     }
     .sowhat-goal strong { color:var(--text); font-weight:560; }
-    .sowhat-who {
-      font-size:clamp(0.98rem, 1.9vw, 1.12rem); line-height:1.5;
-      color:var(--text-secondary); margin-bottom:0.55rem;
-    }
     .sowhat-now { margin-top:.35rem; font-family:var(--mono, ui-monospace, monospace); font-size:0.78rem; color:var(--text-secondary, inherit); }
-    .sowhat-read {
-      font-size:0.83rem; line-height:1.62; color:var(--text-muted);
-      border-left:2px solid var(--clay); padding-left:0.8rem; margin-bottom:1rem;
-    }
 
     /* The standing commitment, straight off the feed: the goal the lab set
        itself, the clock on it, and the doubts filed against its claims. */
@@ -681,7 +673,7 @@
                color:var(--text-secondary); text-decoration:none; }
     .arc-all:hover { color:var(--text); }
 
-    .journey, .garden { margin-top:clamp(4rem, 9vw, 7rem); padding-top:1.25rem; border-top:1px solid var(--border); }
+    .journey, .sill { margin-top:clamp(4rem, 9vw, 7rem); padding-top:1.25rem; border-top:1px solid var(--border); }
 
     /* ── The hunt ledger: committed survey counters, dated, never "live" ──── */
     .hunt { margin-top:clamp(4rem, 9vw, 7rem); padding-top:1.25rem; border-top:1px solid var(--border); }
@@ -875,7 +867,6 @@
       .topbar { flex-direction:column; align-items:flex-start; gap:0.15rem; margin-bottom:0.4rem; }
       .label { font-size:clamp(3rem, 15vw, 4.8rem); }
       .phase-mood { font-size:0.72rem; }
-      .sowhat-read { font-size:0.78rem; }
       .scene { border-radius:12px; }
       .scene-notes { position:static; width:100%; padding:0.7rem; background:var(--room-2); }
       .report, .expedition { background:rgba(255,255,255,0.025); backdrop-filter:none; }
@@ -1300,9 +1291,8 @@
     .plots { gap:1.75rem; margin-top:3rem; }
     .plot-fig figcaption { font-family:var(--font-sans); font-size:0.95rem; line-height:1.55; color:var(--text-muted); }
     .plot-fig figcaption > b:first-child { display:block; margin-bottom:0.25rem; font-weight:480; color:var(--text); }
-    .sowhat-machines, .sowhat-who { font-size:clamp(1.02rem, 1.9vw, 1.15rem); line-height:1.6; }
+    .sowhat-machines { font-size:clamp(1.02rem, 1.9vw, 1.15rem); line-height:1.6; }
     .sowhat-now { font-family:var(--font-sans); font-size:1rem; font-style:italic; }
-    .sowhat-read { font-size:1rem; line-height:1.65; border-left:0; padding-left:0; }
     .commitment-goal { font-size:1.05rem; }
     .commitment-state { font-family:var(--font-sans); font-size:0.95rem; font-style:italic; }
     .shelf-hero {
@@ -1314,7 +1304,7 @@
     .shelf-line { font-size:clamp(1.1rem, 2.2vw, 1.35rem); }
     .shelf-cta { font-family:var(--font-sans); font-size:1rem; font-style:italic; color:var(--clay); }
     .portable-release p { font-size:1rem; color:var(--text-secondary); }
-    .journey, .garden, .hunt { margin-top:clamp(5rem, 11vw, 9rem); padding-top:0; border-top:0; }
+    .journey, .sill, .hunt { margin-top:clamp(5rem, 11vw, 9rem); padding-top:0; border-top:0; }
     .specimen-domain { font-family:var(--font-sans); font-size:0.9rem; font-style:italic; }
     .specimen-evidence { font-size:0.95rem; }
     .hunt-asof { font-family:var(--font-sans); font-size:0.95rem; font-style:italic; letter-spacing:0; }
@@ -1371,6 +1361,58 @@
     .arc-link, .arc-all, .report-link, .instrument-record a, .footer a { padding-top:9px; margin-top:-9px; }
     .arc-all { margin-top:calc(0.5rem - 9px); }
     .primer-list a, .ex-foot a, #ip-source-link { padding-block:4px; }
+    /* ── The 2026-12-01 one-page pass: one opening, one explainer, one sill ──
+       Four stacked pages became one. The ring band, the title, the lede and
+       the three doors are one opening; the orientation is the one explainer
+       near the top; the plant key sits under the scene it decodes; the
+       per-track cards are the scene's detail; "About this lab" closes the page,
+       collapsed. Same palette, type and art; spacing and order only. */
+    .hero { padding-bottom:2rem; }
+    .hero .lab-kicker { margin-top:2rem; }
+    .hero .topbar { margin:0.35rem 0 1.1rem; }
+    .hero .label { font-size:clamp(3.2rem, 8vw, 6rem); }
+    .hero .sowhat-goal { margin-bottom:1.8rem; }
+    .primer { margin:1.5rem 0 3.5rem; }
+    .primer-list { gap:1rem; }
+    .journey, .sill, .hunt { margin-top:clamp(4rem, 8vw, 6rem); }
+    .sill .section-intro { margin-bottom:1.75rem; }
+    .shelf-hero { margin-bottom:0; }
+    .sowhat-who { max-width:760px; margin-bottom:0.55rem; font-size:clamp(1.02rem, 1.9vw, 1.15rem); line-height:1.6; color:var(--text-secondary); }
+    /* Secondary detail inside the measurement and the hunt: the page's
+       existing "curious" disclosure, set at caption scale. */
+    .instrument-panel details.curious, .hotplate details.curious { margin-top:1rem; }
+    .instrument-panel details.curious > summary, .hotplate details.curious > summary,
+    .hunt-more > summary { font-size:0.95rem; }
+    .instrument-panel details.curious p, .hotplate details.curious p {
+      margin-top:0.6rem; max-width:68ch; font-size:0.92rem; line-height:1.6; color:var(--text-muted);
+    }
+    .hunt-more { margin-top:1.5rem; }
+    .hunt-more > .hunt-ledger { margin-top:0.9rem; }
+    /* The plant key: the old reading list, compact, right under the scene. */
+    .plant-key {
+      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0.9rem 1.5rem;
+      margin:1.25rem 0 1.5rem; padding:1rem 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    }
+    .plant-key dt { font-size:0.95rem; font-style:italic; color:var(--leaf); }
+    .plant-key dd { margin:0.15rem 0 0; font-size:0.85rem; line-height:1.45; color:var(--text-muted); }
+    @media (max-width: 900px) { .plant-key { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+    /* The per-track cards, as the scene's detail rather than a second scene. */
+    .garden-sub { margin-top:3rem; font-size:1rem; font-style:italic; color:var(--clay); }
+    .sill .garden-row { margin-top:1rem; }
+    /* About this lab: one closing section, collapsed by default. */
+    .about { margin-top:clamp(4rem, 8vw, 6rem); max-width:780px; }
+    .about > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:0.35rem 1rem; }
+    .about > summary::-webkit-details-marker { display:none; }
+    .about > summary .ex-h { margin:0; }
+    .about > summary .ex-h::before { content:'\25b8\00a0'; font-style:normal; font-size:0.7em; color:var(--text-muted); }
+    .about[open] > summary .ex-h::before { content:'\25be\00a0'; }
+    .about-hint { font-size:0.95rem; font-style:italic; color:var(--text-muted); }
+    .about > summary:hover .ex-h { color:var(--clay); }
+    .about > p:first-of-type { margin-top:1.25rem; }
+    @media (max-width: 720px) {
+      .hero .lab-kicker { margin-top:1.5rem; }
+      .primer { margin-bottom:2.5rem; }
+    }
   </style>
 </head>
 <body data-phase="day">
@@ -1410,7 +1452,7 @@
         <h1 class="label" id="hero-title"><span class="sky" id="sky">☀</span>windowsill</h1>
         <div class="phase-mood"><span id="phase">day</span> · <span id="season">spring</span> · feels <span class="mood" id="mood">—</span></div>
       </div>
-      <p class="hero-what">Two computers in a house run small science around the clock: <em>physics</em>, <em>astronomy</em> and <em>mathematics</em>, one checked experiment at a time.</p>
+      <p class="hero-what">A home lab runs small science on a <span class="iv-word">six</span>-hour schedule: <em>physics</em>, <em>astronomy</em> and <em>mathematics</em>, one checked experiment at a time.</p>
       <!-- The ambition. One line, verbatim, and still the largest sentence in
            the text column. It is a stated goal rather than a claimed result,
            which is why it is allowed to lead. -->
@@ -1439,16 +1481,18 @@
       </nav>
     </section>
 
-    <!-- THE PRIMER. A stranger with no science background meets the magnet
-         panel next, so three plain sentences come first: what this is, why it
-         opens on a solved problem, and that the page gets more technical as it
-         goes down. Static text; nothing here depends on the feed. -->
+    <!-- THE ORIENTATION. The page's one explainer near the top (the 2026-12-01
+         one-page pass folded four into this one, a plant key beside the scene,
+         and a collapsed "About this lab" at the foot). Two plain sentences: why
+         it opens on a solved problem, and the order of the page. Who does the
+         work and who signs is one line, after the measurement, so a stranger
+         sees a result before the governance. Static text; nothing here depends
+         on the feed. -->
     <section class="primer" aria-labelledby="primer-title">
-      <h2 class="primer-title" id="primer-title">New here? Three things first.</h2>
+      <h2 class="primer-title" id="primer-title">New here? Two things first.</h2>
       <ol class="primer-list">
-        <li><b>What this is.</b> Two ordinary computers in a house take turns running experiments. AI agents wrote the code and run it; a person signs off on every result before it counts.</li>
-        <li><b>Why it opens on magnets.</b> Before you trust a home instrument with an open question, you make it re-measure answers already known exactly. The panel below is one: a 1944 pen-and-paper result for the temperature where a magnet loses its pull, re-measured by simulating a sheet of thousands of tiny magnets. Matching it shows the instrument works. It discovers nothing.</li>
-        <li><b>How to read the page.</b> It gets more technical as you scroll: the measurement, then a plant where every leaf is one experiment (green: a person checked it; amber: waiting; grey: a miss, kept on purpose), then the ladder of experiments, then the receipts. For the star most visitors come for, start at <a href="https://www.brokenbranch.dev/windowsill/tic-374861595/">TIC 374861595</a>, which begins from zero.</li>
+        <li><b>Why it opens on magnets.</b> A home instrument has to re-measure answers already known exactly before it is trusted with open ones. The panel below re-measures a 1944 pen-and-paper result: matching it shows the instrument works. It discovers nothing.</li>
+        <li><b>How the page runs.</b> The measurement, then the windowsill, where every leaf is one experiment, then the ladder, the planet hunt and the receipts. For the star most visitors come for, start at <a href="https://www.brokenbranch.dev/windowsill/tic-374861595/">TIC 374861595</a>, which begins from zero.</li>
       </ol>
     </section>
 
@@ -1464,12 +1508,10 @@
         <h2 id="instrument-panel-title">T<sub>c</sub>&nbsp;=&nbsp;<span id="ip-h2-exact">2.269</span>, solved by hand in 1944.
         This run measured <span id="ip-h2-peak">2.30</span>.</h2>
         <p><span id="ip-h2-spec">128×128 magnets, 21 temperatures from 1.5 to 3.5, 21.0 seconds on a consumer
-        GPU</span> &mdash; in the model&rsquo;s own units, not degrees. Every mark below is plotted straight from that
+        GPU</span> &mdash; in the model&rsquo;s own units, not degrees. Every mark below is plotted from that
         run&rsquo;s <a id="ip-source-link" href="https://github.com/benskamps/windowsill-lab" target="_blank" rel="noopener">committed
-        receipt</a> &mdash; nothing is redrawn by hand, and you can diff it yourself. A calibration, not a discovery:
-        <a href="#journey">nothing on this page is claimed as a new result</a>. (The plant below follows the newest
-        turn; this panel holds the newest calibration. Its three lattice frames name the run they came from, which is
-        not always this one &mdash; see the line beneath them, and the provenance at the panel&rsquo;s foot.)</p>
+        receipt</a>. A calibration, not a discovery:
+        <a href="#journey">nothing on this page is claimed as a new result</a>.</p>
       </div>
 
       <!-- THE BENCH MODEL (2026-10-17). The same rule as the run, on a 16 × 16
@@ -1503,12 +1545,16 @@
             <span class="iso-key"><svg class="iso-swatch" data-mark="dim" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 5h13"/></svg><span id="hotplate-grain-key">The base is bare wood until the feed lands; then it grows one ring for each day the lab filed a report</span></span>
           </span>
           <span class="iso-caption">The same rule as the run above, on a tray small enough to watch, running in your browser
-          rather than read from a receipt. Every tile flips by the Metropolis rule at the knob&rsquo;s temperature, nine
-          sweeps a second; the gauge reads the share that agree, and the readout sets it beside Yang&rsquo;s exact value
-          for an endless sheet. Below 2.269 one direction takes the tray; above it, noise wins. The tray is 16 × 16, so
-          its edge is softer than the run&rsquo;s, and when it is cold a stripe of each direction can hold for a while
-          before one wins. <span id="hotplate-start">It starts from a fixed seeded scatter until the run&rsquo;s saved
+          rather than read from a receipt. Below 2.269 one direction takes the tray; above it, noise wins.
+          <span id="hotplate-start">It starts from a fixed seeded scatter until the run&rsquo;s saved
           frames arrive.</span> Arrow keys turn the knob; T jumps to the mark.</span>
+          <details class="curious">
+            <summary>more about the bench model</summary>
+            <p>Every tile flips by the Metropolis rule at the knob&rsquo;s temperature, nine sweeps a second; the gauge
+            reads the share that agree, and the readout sets it beside Yang&rsquo;s exact value for an endless sheet. The
+            tray is 16 × 16, so its edge is softer than the run&rsquo;s, and when it is cold a stripe of each direction
+            can hold for a while before one wins.</p>
+          </details>
         </figcaption>
       </figure>
 
@@ -1532,12 +1578,9 @@
       <!-- Dims and provenance are feed-driven: ip-lattice-dims from snapshot_L,
            ip-lattice-src named from snapshots_date when the lattices were
            carried forward from an earlier run's receipt. -->
-      <p class="triptych-note" id="triptych-note">Left, the sheet is cold and almost everything agrees. Right, it is
-      hot and nothing does. The middle frame is the nearest of the three to the exact tipping point Lars Onsager solved
-      by hand in 1944 &mdash; <code>T<sub>c</sub> = 2.269</code> &mdash; and it is the only one that looks like neither:
-      patches of both colours at mixed sizes, instead of one colour winning or none. How close that middle frame
-      really sits to the tipping point depends on which temperatures the run saved a picture of; its caption gives
-      the number, so you can judge the gap yourself. Each
+      <p class="triptych-note" id="triptych-note">Left, cold: almost everything agrees. Right, hot: nothing does. The
+      middle frame is the run&rsquo;s nearest saved picture to Onsager&rsquo;s exact tipping point,
+      <code>T<sub>c</sub> = 2.269</code>, and the only one that looks like neither; its caption gives the gap. Each
       frame is <b id="ip-lattice-dims">&mdash;</b> magnets, <span id="ip-lattice-src">straight from the run</span>.</p>
       <p class="triptych-note" id="triptych-missing" hidden>No lattice frames reached this run&rsquo;s feed &mdash; none of its own, and none an earlier
       run could attest &mdash; so the three-frame view is held back rather than shown unattested. The curves below are this run&rsquo;s own measurements.</p>
@@ -1574,6 +1617,12 @@
            hand-typed run stamp that nothing rewrites: this names what the line
            carries, which is true before and after the fetch. -->
       <p class="instrument-prov" id="instrument-prov">Provenance arrives with the feed: run date, lattice size, seed, device, wall clock, commit, and the equilibrium guard&rsquo;s verdict.</p>
+      <details class="curious">
+        <summary>which run is this?</summary>
+        <p>The plant below follows the newest turn; this panel holds the newest calibration.
+        Its three lattice frames name the run they came from, which is not always this one &mdash; see the line beneath them, and the
+        provenance line above.</p>
+      </details>
     </section>
 
     <!-- THE MACHINE. The concrete, checkable fact, lifted out of the tail of a
@@ -1585,13 +1634,14 @@
          turns.last_by_machine using the same eight-declared-intervals test
          quietMachineClause() already applies — a single skipped turn never
          fires it. The static text is the fallback, dated to what it says.
-         It claims the SCHEDULE ("a turn scheduled every three hours"), never a
-         delivered rate: three hours between turns is 8 a day, and the feed has
+         It claims the SCHEDULE ("a turn scheduled every N hours", N from the
+         feed; 6 since 2026-12-01, was 3), never a
+         delivered rate: the old 3 h between turns was 8 a day, and the feed has
          carried about 4 a day since windows-cuda went quiet — 8 was last
          delivered on 2026-08-13, with both boxes running. The schedule is the
          lab's declared turns.expected_interval_h; the shortfall is exactly what
          #sowhat-boxes names in the next breath. -->
-    <p class="sowhat-machines" id="sowhat-machines">Two computers in a house work the same experiment ladder, <b>a turn scheduled every three hours, around the clock</b> — <span id="sowhat-turns">199 turns</span> so far. <span id="sowhat-boxes">linux-rocm took the last turn; windows-cuda has been quiet since 20 Aug.</span></p>
+    <p class="sowhat-machines" id="sowhat-machines">The lab has two computers on one experiment ladder, <b>a turn scheduled every <span class="iv-word">six</span> hours</b> — <span id="sowhat-turns">357 turns</span> so far. <span id="sowhat-boxes">One is running: linux-rocm took the last turn. windows-cuda has been quiet since 9 Sep.</span></p>
     <p class="sowhat-who">AI agents wrote this instrument and keep it running; a human signs every promotion, and the receipt names who read the evidence — an agent cannot decide that a result is true.</p>
     <p class="sowhat-now" id="sowhat-now" hidden></p>
 
@@ -1621,7 +1671,16 @@
       <p class="shelf-cta">walk the shelf →</p>
     </a>
 
-    <p class="sowhat-read">Below: seven pots on one windowsill, one for each science. Every leaf is one real experiment — green means a person checked it, amber is waiting for one, grey is a miss and it stays on the plant. And the pots wear the work: the glaze climbs as a track climbs, the scratches count its runs, the chips are its failures.</p>
+    <!-- THE WINDOWSILL. One heading for the plants: the scene, its key, the
+         milestone rail, then the per-track cards as its detail. -->
+    <section class="sill" id="sill" aria-labelledby="garden-title">
+      <div class="section-intro">
+        <span class="section-kicker">The windowsill</span>
+        <h2 id="garden-title">Seven instruments. One standard of evidence.</h2>
+        <p>Below: seven pots on one windowsill, one for each science. The experiment open right now stands at the
+        centre; every leaf is one real experiment &mdash; tap one, or use the rail, for its question, finding and
+        receipt. And the pots wear the work: the glaze climbs as a track climbs, the scratches count its runs, the chips are its failures.</p>
+      </div>
 
     <div class="scene" id="scene">
       <!-- role=group, not img: an img role makes every SVG child presentational,
@@ -1873,6 +1932,21 @@
       </div>
     </div>
 
+    <!-- The plant key, beside the scene it decodes. It replaces the old
+         "How to read the plant" list at the foot of the page, which a reader
+         met only after scrolling past every plant it explained. -->
+    <dl class="plant-key">
+      <div><dt>green leaf</dt><dd>machine-checked, then promoted by a person; the receipt names who read the evidence</dd></div>
+      <div><dt>amber leaf</dt><dd>the checker passed; waiting for a human to read the evidence</dd></div>
+      <div><dt>grey folded leaf</dt><dd>a miss. It stays on the plant, and its field note says why</dd></div>
+      <div><dt>the growing tip</dt><dd>the next question, and whether code exists to run it yet</dd></div>
+      <div><dt>stem height</dt><dd>how far the track has climbed its list of experiments</dd></div>
+      <div><dt>dark, damp soil</dt><dd>a fresh run just watered it; it dries until the next turn</dd></div>
+      <div><dt>the season</dt><dd>the computer&rsquo;s heat: busy and warm reads as summer; spring when a run reports no temperature</dd></div>
+      <div><dt>the sky &amp; light</dt><dd>your own time of day: dawn, noon, dusk, night</dd></div>
+      <div><dt>the counts below</dt><dd>the whole lab&rsquo;s, across every science, nulls included</dd></div>
+    </dl>
+
     <section class="legend" id="legend" aria-label="what the windowsill is showing">
       <span><b>milestones</b> <span class="v" id="m-growth">—</span></span>
       <span><b>watered</b> <span class="v" id="m-watered">—</span></span>
@@ -1892,26 +1966,6 @@
       <a id="record-snapshot" href="#" target="_blank" rel="noopener">snapshot.json</a>
       <a id="record-explainer" href="https://www.brokenbranch.dev/windowsill/experiments/">live explainer</a>
     </div>
-
-    <aside class="portable-release" aria-labelledby="portable-title">
-      <span class="release-mark" aria-hidden="true">M14</span>
-      <div>
-        <span class="section-kicker">A result you can take home</span>
-        <h2 id="portable-title">Eight saved measurements. One exact identity. No network required.</h2>
-        <p>Eight persisted energies at <code>L=24</code>, regraded offline against the Nishimori identity <code>E/N = &minus;2 tanh(1/T)</code>. Largest deviation <code>0.0151</code>, against a declared gate of <code>0.05</code>. It is a statistical agreement of saved measurements with an exact identity &mdash; it does not rerun the simulation or locate the multicritical point.</p>
-        <div class="release-proof" role="group" aria-label="portable release boundary">
-          <span><strong>PASS</strong> · strict regrade</span>
-          <span>8 aggregate points</span>
-          <span>max Δ 0.015 ≤ 0.05</span>
-          <span>sha256 <code>34be3fa6330b…b985</code></span>
-        </div>
-        <div class="release-links">
-          <a href="https://raw.githubusercontent.com/benskamps/windowsill-lab/main/release/m14-nishimori-v1/m14-nishimori-v1.zip">download the portable ZIP</a>
-          <a href="https://raw.githubusercontent.com/benskamps/windowsill-lab/main/release/m14-nishimori-v1.sha256">SHA-256</a>
-          <a href="https://github.com/benskamps/windowsill-lab/tree/main/release/m14-nishimori-v1" target="_blank" rel="noopener">inspect its boundary ↗</a>
-        </div>
-      </div>
-    </aside>
 
     <section class="fieldnote" id="fieldnote" hidden aria-live="polite" aria-label="field note">
       <button class="fn-close" id="fn-close" type="button" aria-label="close field note">×</button>
@@ -1935,6 +1989,33 @@
       <div class="arc-list" id="arc-list"></div>
     </details>
 
+      <!-- The per-track cards (the old "conservatory"): the same seven pots as
+           the sill above, each with its status, latest result and counts. They
+           are the scene's detail, under the scene's heading, so a reader meets
+           the plants once. drawGarden() still owns the row and the heading. -->
+      <p class="garden-sub">Track by track &middot; each pot on the sill, with its latest result</p>
+      <ul class="garden-row" id="garden-row" tabindex="0" aria-labelledby="garden-title"></ul>
+    </section>
+
+    <aside class="portable-release" aria-labelledby="portable-title">
+      <span class="release-mark" aria-hidden="true">M14</span>
+      <div>
+        <span class="section-kicker">A result you can take home</span>
+        <h2 id="portable-title">Eight saved measurements. One exact identity. No network required.</h2>
+        <p>Eight persisted energies at <code>L=24</code>, regraded offline against the Nishimori identity <code>E/N = &minus;2 tanh(1/T)</code>. Largest deviation <code>0.0151</code>, against a declared gate of <code>0.05</code>. It is a statistical agreement of saved measurements with an exact identity &mdash; it does not rerun the simulation or locate the multicritical point.</p>
+        <div class="release-proof" role="group" aria-label="portable release boundary">
+          <span><strong>PASS</strong> · strict regrade</span>
+          <span>8 aggregate points</span>
+          <span>max Δ 0.015 ≤ 0.05</span>
+          <span>sha256 <code>34be3fa6330b…b985</code></span>
+        </div>
+        <div class="release-links">
+          <a href="https://raw.githubusercontent.com/benskamps/windowsill-lab/main/release/m14-nishimori-v1/m14-nishimori-v1.zip">download the portable ZIP</a>
+          <a href="https://raw.githubusercontent.com/benskamps/windowsill-lab/main/release/m14-nishimori-v1.sha256">SHA-256</a>
+          <a href="https://github.com/benskamps/windowsill-lab/tree/main/release/m14-nishimori-v1" target="_blank" rel="noopener">inspect its boundary ↗</a>
+        </div>
+      </div>
+    </aside>
 
     <section class="journey" id="journey" aria-labelledby="journey-title">
       <div class="section-intro">
@@ -1958,15 +2039,6 @@
       <p class="phase-frontier" id="phase-frontier" hidden></p>
     </section>
 
-    <section class="garden" aria-labelledby="garden-title">
-      <div class="section-intro">
-        <span class="section-kicker">The conservatory</span>
-        <h2 id="garden-title">Seven instruments. One standard of evidence.</h2>
-        <p>Height tracks how far each track has climbed. Amber waits for a human read; grey is a null.</p>
-      </div>
-      <ul class="garden-row" id="garden-row" tabindex="0" aria-labelledby="garden-title"></ul>
-    </section>
-
     <!-- The hunt ledger. Every counter is re-derived by the publisher from the
          committed hunt receipts (pot.json `hunt` — a pure function of
          reports/hunts/*.json), and the section is dated to the newest receipt:
@@ -1976,12 +2048,10 @@
       <div class="section-intro">
         <span class="section-kicker">The hunt</span>
         <h2 id="hunt-title">Stars searched blind. Every alarm on the record.</h2>
-        <p>The astronomy track keeps a running ledger of its blind planet search.
-        Each number is re-derived from the committed run receipts, never copied
-        from a run's own summary, and the strongest verdict the machine can hand
+        <p>The astronomy track&rsquo;s blind planet search, dated to its newest run.
+        Each number is re-derived from the committed receipts, and the strongest verdict the machine can hand
         out is a lead for a human to review. Nothing here counts as found until human
-        review and independent follow-up say so &mdash; which is why the last cell of
-        the strip reads zero.</p>
+        review and independent follow-up say so.</p>
       </div>
       <p class="hunt-asof" id="hunt-asof">as of the last published run</p>
       <div role="group" aria-label="hunt counters, as of the last published run">
@@ -1995,6 +2065,8 @@
         </ul>
       </div>
       <div class="hunt-cols">
+        <details class="curious hunt-more">
+        <summary>every alarm, by machine verdict, and the receipt&rsquo;s claim boundary</summary>
         <div class="hunt-ledger" role="group" aria-label="machine dispositions of every threshold-crossing event">
           <span class="hunt-ledger-label">machine disposition</span>
           <ul id="hunt-dispositions"></ul>
@@ -2005,17 +2077,15 @@
           <span class="hunt-ledger-label">claim boundary — verbatim from the newest receipt</span>
           <p id="hunt-boundary"></p>
         </blockquote>
+        </details>
         <div class="hunt-story">
           <h3>For forty minutes this was a planet.</h3>
           <p>On the first pilot hunt — 158 stars searched blind — one signal
-          cleared every test on the books: a dip the right size for a planet,
-          42 separate crossings, no mismatch between alternating events, and no
-          entry in any catalog. Then the follow-up looked closer. The dip
-          repeated five times too neatly inside each cycle, and the star turned
-          out to be one that pulses on its own every three hours — the search
-          had latched onto an echo of that rhythm. The ledger's verdict changed
-          from candidate to impostor the same day, and the receipt keeps both
-          the mistake and the correction.</p>
+          cleared every test on the books: the right size for a planet, 42
+          crossings, no catalog entry. Then the follow-up found the star pulses
+          on its own every three hours, and the search had latched onto an echo
+          of that rhythm. The verdict went from candidate to impostor the same
+          day; the receipt keeps both the mistake and the correction.</p>
           <details class="curious">
             <summary>the numbers, from the committed receipt</summary>
             <p>TIC 140940493, sector 2: SDE 8.7 at P&nbsp;=&nbsp;0.6222&nbsp;d,
@@ -2043,56 +2113,36 @@
       <a href="https://github.com/benskamps/windowsill-lab" id="repo">source · how it works ↗</a>
     </div>
 
-    <div class="explainer">
-      <h2 class="ex-h">What am I looking at?</h2>
-      <p>A small garden on a windowsill, wired to real work. Two quiet computers take turns
-      simulating physics, checking arithmetic, reading public telescope archives, or listening
-      through hardware sensors — on a three-hour schedule, around the clock, <span id="ex-turns">199</span> turns in. Whichever
-      machine took the turn writes up what it found, and the matching plant grows from the
-      result.</p>
-      <p>Every layer underneath was written by <b>AI agents</b>: the GPU physics, the checker that
-      independently re-derives each result, the scheduler, the report format, the published feed, the
-      tests — and this page you're reading. Agents also design the experiments and draft the write-ups.
-      One person set the direction and holds the gate.</p>
-      <p>The gate is the part worth understanding. An agent cannot decide that a result is true. A deterministic check has to pass first —
-      that earns an amber leaf — and then a promotion signed by a person turns it green. Reading the
-      evidence is sometimes delegated to another agent, and every receipt names who did it. When a run
-      misses, the miss stays on the plant as a grey folded leaf, with its receipt. The milestone counts under the sill are the whole lab's, across
-      every science, nulls included.</p>
-      <p>The lower leaves are calibration: phase transitions and magnetic models whose answers are
-      known well enough to expose a bad instrument. Higher leaves move into disorder and dynamics,
-      where the claims must get narrower as the questions get harder. Tap any leaf—or use the
-      milestone rail—to see its question, finding, and technical receipt. The growing tip says
-      whether the next question has a runner ready or is still only on the bench.</p>
-
-      <h2 class="ex-h">How to read the plant</h2>
-      <dl class="read-list">
-        <div><dt>green leaf</dt><dd>a machine-checked result promoted onto the permanent record by a person, with the receipt naming who read the evidence.</dd></div>
-        <div><dt>amber leaf</dt><dd>a measurement whose checker passed, waiting for a human to read the evidence before it can turn green.</dd></div>
-        <div><dt>grey folded leaf</dt><dd>an experiment that missed. It stays on the plant, and its field note says why.</dd></div>
-        <div><dt>the soft growing tip</dt><dd>the question at the front of the curriculum. Its field note says whether code exists to run it yet.</dd></div>
-        <div><dt>stem height</dt><dd>how far the plant has climbed through its list of experiments — taller means more done.</dd></div>
-        <div><dt>dark, damp soil</dt><dd>a fresh run just finished and watered it. The soil slowly dries until the next turn.</dd></div>
-        <div><dt>the season</dt><dd>how hard the computer is working: hard work heats it up, and that heat sets the season — cool and quiet reads as winter, busy and warm as summer. It shows spring when a run doesn't report a temperature.</dd></div>
-        <div><dt>the sky &amp; light</dt><dd>your own time of day, in real time — dawn, noon, dusk, night. The plant keeps the same hours you do, wherever you are.</dd></div>
-      </dl>
-
-      <h2 class="ex-h">Why do this?</h2>
-      <p>A pair of home computers has something a busy university supercomputer doesn't: slow,
-      patient time, and no line of people waiting. So they take the unglamorous jobs nobody's in a
-      hurry to run — one small experiment at a time, turn after turn, filling a real notebook over
-      months. First they re-check answers we already know, to earn their trust; once shown steady,
-      they can wander toward corners of science nobody has gotten around to mapping yet.</p>
-      <p>The reason this can exist at all is newer than the hardware. A patient instrument like this
-      was never blocked on flops — it was blocked on the months of human evenings it takes to write
-      the simulation, the checker, the provenance, the scheduler and the write-up, for a question
-      nobody is paying you to answer. Agents absorb that cost. What one person still has to supply is
-      the judgment about which answers count, and that has not been handed over.</p>
-      <p>Whatever comes out is meant to be given away. Every run's numbers, every receipt, every
-      kept null, the whole instrument and this page are public and MIT-licensed: you can read how a
-      result was reached, re-derive it from the saved measurements, fork the lab onto your own GPU, or
-      point it at a question you care about instead. A small new result anyone can check and build on
-      is worth more than a private one. The commons is the destination, not a byproduct.</p>
+    <!-- ABOUT THIS LAB. "What am I looking at?" and "Why do this?" folded into
+         one closing section, collapsed by default (the 2026-12-01 one-page
+         pass). The plant key now sits beside the scene; the orientation near
+         the top says how the page runs; the governance line sits under the
+         measurement. What stays here is the rest. -->
+    <details class="explainer about" id="about">
+      <summary><h2 class="ex-h">About this lab</h2><span class="about-hint">what you are looking at, and why do this</span></summary>
+      <p>A small garden on a windowsill, wired to real work. Whichever of the lab&rsquo;s machines has the turn simulates
+      physics, checks arithmetic, reads public telescope archives, or listens through hardware sensors, on a <span class="iv-word">six</span>-hour
+      schedule &mdash; <span id="ex-turns">357</span> turns in &mdash; then writes up what it found, and the matching
+      plant grows from the result.</p>
+      <p>Every layer underneath was written by <b>AI agents</b>: the GPU physics, the checker that independently
+      re-derives each result, the scheduler, the report format, the published feed, the tests &mdash; and this page.
+      Agents also design the experiments and draft the write-ups. One person set the direction and holds the gate: a
+      deterministic check has to pass before a leaf turns amber, and only a promotion signed by a person turns it green.
+      Reading the evidence is sometimes delegated to another agent, and every receipt names who did it.</p>
+      <p>The lower leaves are calibration: phase transitions and magnetic models whose answers are known well enough to
+      expose a bad instrument. Higher leaves move into disorder and dynamics, where the claims must get narrower as the
+      questions get harder.</p>
+      <p>Why do this? A pair of home computers has something a busy university supercomputer doesn&rsquo;t: slow,
+      patient time, and no line of people waiting. So they take the unglamorous jobs nobody&rsquo;s in a hurry to run,
+      filling a real notebook over months &mdash; first re-checking answers we already know, to earn trust, then
+      wandering toward corners of science nobody has mapped yet. What made it possible is newer than the hardware: an
+      instrument like this was never blocked on flops but on the months of human evenings it takes to write the
+      simulation, the checker, the provenance, the scheduler and the write-up. Agents absorb that cost. The judgment
+      about which answers count has not been handed over.</p>
+      <p>Whatever comes out is given away. Every run&rsquo;s numbers, every receipt, every kept null, the whole
+      instrument and this page are public and MIT-licensed: read how a result was reached, re-derive it from the saved
+      measurements, fork the lab onto your own GPU, or point it at a question you care about. A small new result anyone
+      can check and build on is worth more than a private one. The commons is the destination, not a byproduct.</p>
 
       <details class="curious">
         <summary>For the curious — the real names and numbers</summary>
@@ -2122,8 +2172,7 @@
       <details class="curious">
         <summary>How the machine works — the engineering under the calm</summary>
         <p>The calm surface is the last mile of a real instrument. Underneath, one automated
-        pipeline runs itself, and two machines take alternating turns running
-        it:</p>
+        pipeline runs itself, on whichever of the lab&rsquo;s machines has the turn:</p>
         <p class="pipeline"><code>schedule → simulate → check → report → publish → grow</code></p>
         <p>A scheduled task wakes whichever machine has the turn and asks the curriculum for a
         runnable next step. If
@@ -2136,10 +2185,10 @@
         (<code>pot.json</code> — a published contract this very page reads) is updated; and the plant
         you're looking at is drawn straight from that feed. Continuous integration re-runs the whole
         test suite on every change.</p>
-        <p>The two machines are different on purpose — one Windows/CUDA, one Linux/ROCm — and each
+        <p>The lab has two machines, different on purpose — one Windows/CUDA, one Linux/ROCm — and each
         run's receipt records which box ran it, its exact environment, and the commands to re-run it.
-        The lab began as one machine's night shift; a second machine joined in July 2026, and the two
-        now alternate.</p>
+        The lab began as one machine's night shift; a second machine joined in July 2026. Whether both
+        are taking turns today is the line under the measurement above, read from the feed.</p>
         <p>Every layer above was agent-written — the GPU kernels, the check gate, the
         scheduler, the provenance, the JSON contract, the tests and CI, and the live drawing that
         renders the plant — from the silicon to the seedling. The commits are in the public history if
@@ -2149,7 +2198,7 @@
       <p class="ex-foot">The live feed, the source, and the full curriculum live at
       <a href="https://github.com/benskamps/windowsill-lab">windowsill-lab</a>; the rest of the lab
       is at <a href="https://www.brokenbranch.dev/labs/">the lab</a>.</p>
-    </div>
+    </details>
 
     <div class="footer" style="margin-top:10px">
       <span>windowsill · part of the Broken Branch labs</span>
@@ -6744,14 +6793,15 @@
         : ' · last confirmed ' + ago(state.last_run)));
       var quiet = quietMachineClause(freshness, state);
       if (quiet) el.appendChild(document.createTextNode(quiet));
-      // The first viewport says what is running right now, from the feed alone:
-      // last turn, what is on the bench, and whether one machine has gone quiet.
+      // The line under the machines says what is running right now, from the
+      // feed alone: last turn and what is on the bench. Which box has gone quiet
+      // is #sowhat-boxes' job, one line up, so it is not said twice here.
       var now = $('sowhat-now');
       if (now) {
         if (freshness === 'offline' || !state.last_run) { now.hidden = true; now.textContent = ''; }
         else {
           var bench = open && open.id ? open.id + ' on the bench' : 'nothing on the bench';
-          now.textContent = 'Right now: last turn ' + ago(state.last_run) + ', ' + bench + (quiet ? quiet.replace(/^ · /, ', ') : '') + '.';
+          now.textContent = 'Right now: last turn ' + ago(state.last_run) + ', ' + bench + '.';
           now.hidden = false;
         }
       }
@@ -6788,7 +6838,7 @@
       if (quiet[0] === null) return ' · one machine has not run yet';
       var d = new Date(quiet[0]);
       if (isNaN(d.getTime())) return '';
-      return ' · one machine quiet since '
+      return ' · one of two machines running; the other quiet since '
         + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     }
 
@@ -6865,7 +6915,15 @@
       if (goal && typeof goal.statement === 'string' && goal.statement) {
         out.statement = goal.statement;
       }
-      if (goal && typeof goal.days_remaining === 'number' && isFinite(goal.days_remaining)) {
+      // A goal the publisher graded MET is not counting down or overdue: say it
+      // was met, and keep its deadline on the line as a date rather than as
+      // "N days past the deadline", which reads as a miss growing every day.
+      // An unmet goal keeps the live clock, overdue included — never hidden.
+      var met = !!goal && goal.state === 'MET';
+      if (met) {
+        out.state.push(typeof goal.deadline === 'string' && goal.deadline
+          ? 'met (deadline was ' + goal.deadline + ')' : 'met');
+      } else if (goal && typeof goal.days_remaining === 'number' && isFinite(goal.days_remaining)) {
         var d = Math.round(goal.days_remaining);
         out.state.push(d > 0 ? d + ' day' + (d === 1 ? '' : 's') + ' left'
           : (d === 0 ? 'due today'
@@ -6896,11 +6954,25 @@
     // windows-cuda's last turn is 2026-08-20 against linux-rocm's today. This
     // reuses quietMachineClause()'s eight-declared-intervals test, so a single
     // skipped turn or a deliberate pause never fires it.
+    // The declared interval as the page's prose writes it: "six", "three".
+    function intervalWord(iv) {
+      var words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven',
+                   'eight', 'nine', 'ten', 'eleven', 'twelve'];
+      return (iv === Math.round(iv) && words[iv]) ? words[iv] : String(iv);
+    }
+
     function drawMachines(state) {
       var turnsEl = $('sowhat-turns'), boxEl = $('sowhat-boxes'), exTurns = $('ex-turns');
       var turns = state.turns || {}, iv = turnInterval(state);
       if (turnsEl && typeof turns.count === 'number') turnsEl.textContent = turns.count + ' turns';
       if (exTurns && typeof turns.count === 'number') exTurns.textContent = turns.count;
+      // Every sentence that states the schedule reads the feed's declared
+      // interval; the static word is only the fallback (publish.py CADENCE).
+      if (iv) {
+        var ivWord = intervalWord(iv);
+        Array.prototype.forEach.call(document.querySelectorAll('.iv-word'),
+          function (el) { el.textContent = ivWord; });
+      }
       var last = turns.last_by_machine;
       if (!boxEl || !last || typeof last !== 'object') return;
       var names = Object.keys(last).sort(), limit = iv ? 8 * iv : null, live = [], quiet = [];
@@ -6914,9 +6986,14 @@
             : ' has not taken a turn yet'));
         } else live.push(n);
       });
+      // Say how many are running NOW before naming the quiet one, so a box that
+      // has been dark for months is never read as a blip beside a two-box claim.
+      var running = live.length === 0 ? 'Neither is running'
+        : (live.length === 1 ? 'One is running' : live.length + ' are running');
       boxEl.textContent = quiet.length
-        ? (live.length ? live.join(' and ') + ' took the last turn; ' : '') + quiet.join('; ') + '.'
-        : 'both boxes are taking their turns.';
+        ? running + (live.length ? ': ' + live.join(' and ') + ' took the last turn. ' : '. ')
+          + quiet.join('. ') + '.'
+        : 'Both are taking their turns.';
     }
 
     function drawCommitment(goal, objections) {
@@ -6979,6 +7056,13 @@
       // as survey-grade statistics.
       var last = hunt.last_hunt || {};
       var asof = 'as of the last published run · ' + hunt.as_of;
+      // ...and how old that is, so a months-old ledger never reads as this
+      // week's. Whole days from the receipt's date to the reader's clock.
+      var asofMs = Date.parse(hunt.as_of + (String(hunt.as_of).length === 10 ? 'T00:00:00Z' : ''));
+      if (isFinite(asofMs)) {
+        var asofDays = Math.floor((labNowMs() - asofMs) / 86400000);
+        if (asofDays >= 1) asof += ', ' + asofDays + ' day' + (asofDays === 1 ? '' : 's') + ' ago';
+      }
       if (last.sector != null) asof += ' · sector ' + last.sector;
       if (last.n != null) asof += ' · ' + last.n + ' stars';
       if (typeof last.wall === 'number') asof += ' · ' + Math.round(last.wall / 60) + ' min';
