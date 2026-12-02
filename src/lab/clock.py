@@ -367,6 +367,18 @@ def run_campaign(deps: Deps, seed: int) -> tuple[dict, bool]:
     if not new:
         return _job("campaign", "ran-no-receipt", "lab next exited 0 and wrote no receipt",
                     0, None, secs), True
+    # The bytes a receipt pins travel in the SAME commit (#210's rule, which lived only
+    # in campaign.sh's pass loop — the clock skipped it, so an A07/A02 run here would
+    # have pinned box-cache bytes CI cannot find and turned main red, as 2026-12-01
+    # did). A refusal withholds the campaign's publish, exactly like campaign.sh.
+    cv = deps.run([deps.py, "-m", "lab.cli", "carry-evidence", "--stage"],
+                  env=_py_env(deps), cwd=deps.repo)
+    if cv.returncode != 0:
+        _withhold(deps)
+        return _job("campaign", "failed",
+                    "carry-evidence refused (pinned inputs cannot travel with the "
+                    "receipt); publishing withheld",
+                    cv.returncode, None, time.monotonic() - t0), False
     lines = (r.stdout or "").strip().splitlines()
     pick = next((x for x in lines if x.startswith("lab next →")), "lab next ran")
     return _job("campaign", "ran", pick[:300], 0, new[-1], secs), True
@@ -479,6 +491,12 @@ def publish(deps: Deps, n: int, now: datetime, jobs: list[dict],
     paths: list[str] = []
     if campaign_ok:
         paths += list(CAMPAIGN_PATHS)
+        # evidence/ joins only when carry-evidence staged something there: naming it
+        # on a clone with no evidence/ makes `git commit --only` fail (campaign.sh's
+        # set_commit_paths, same rule).
+        if deps.run(["git", "diff", "--cached", "--quiet", "--", "evidence/"],
+                    cwd=deps.repo).returncode != 0:
+            paths.append("evidence/")
     st = next((j for j in jobs if j["job"] == "selftest"), None)
     if st and st["receipt"]:
         paths.append(st["receipt"])

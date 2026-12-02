@@ -36,8 +36,10 @@ class FakeBox:
 
     def __init__(self, repo: Path, *, yielding=False, online=True, sync_ok=True,
                  next_mode="receipt", hunt_mode="receipt", selftest_mode="receipt",
-                 log_subjects="campaign: pass 345 2026-12-01 seed=1345", dry_rc=0):
+                 log_subjects="campaign: pass 345 2026-12-01 seed=1345", dry_rc=0,
+                 carry_mode="nothing"):
         self.repo = repo
+        self.carry_mode = carry_mode      # nothing | carried | refused
         self.dry_rc = dry_rc
         self.yielding, self.online, self.sync_ok = yielding, online, sync_ok
         self.next_mode, self.hunt_mode = next_mode, hunt_mode
@@ -81,6 +83,14 @@ class FakeBox:
             return self._next(argv, env)
         if "lab.cli" in argv and "verify" in argv:
             return Done(0, "verify: all green\n")
+        if "lab.cli" in argv and "carry-evidence" in argv:
+            if self.carry_mode == "refused":
+                return Done(1, "carry-evidence: REFUSED A07 Callisto: no box file matches\n")
+            if self.carry_mode == "carried":
+                self.dirty.add("evidence/")
+                self.staged.append("evidence/")
+                return Done(0, "carried A07 Callisto -> evidence/a07/55a417e9a67c/\n")
+            return Done(0, "carry-evidence: nothing to carry\n")
         if "lab.cli" in argv and "selftest" in argv:
             if self.selftest_mode == "receipt":
                 p = self.repo / "reports/receipts/selftest-2026-12-01-2105-linux-rocm.json"
@@ -354,6 +364,47 @@ def test_one_commit_per_tick_carrying_every_jobs_receipt(box):
     staged_by_add = " ".join(" ".join(a) for a in runner.argvs() if a[:2] == ["git", "add"])
     assert "reports/hunts/hunt-2026-12-01-s30.json" in staged_by_add
     assert "selftest-" in staged_by_add and "pot.json" in staged_by_add
+
+
+def _commit_paths(runner):
+    c = next(a for a in runner.argvs() if a[:2] == ["git", "commit"])
+    return c[c.index("--") + 1:]
+
+
+def test_carried_evidence_travels_in_the_tick_commit(box):
+    """Seen missing 2026-12-02: #210 put carry-evidence in campaign.sh's pass loop,
+    but the clock runs its own campaign step and never called it."""
+    deps, runner = box(carry_mode="carried")
+    rec = clock.tick(deps)
+    assert runner.ran("carry-evidence --stage")
+    assert job(rec, "campaign")["decision"] == "ran"
+    assert "evidence/" in _commit_paths(runner)
+
+
+def test_no_evidence_path_in_the_commit_when_nothing_was_carried(box):
+    deps, runner = box()
+    clock.tick(deps)
+    assert runner.ran("carry-evidence --stage")
+    assert "evidence/" not in _commit_paths(runner)
+
+
+def test_a_refused_carry_withholds_the_campaign_but_the_hunt_still_publishes(box):
+    deps, runner = box(carry_mode="refused")
+    rec = clock.tick(deps)
+    camp = job(rec, "campaign")
+    assert camp["decision"] == "failed" and "carry-evidence refused" in camp["reason"]
+    assert runner.ran("withhold_pass")
+    paths = _commit_paths(runner)
+    # The campaign's paths are withheld; pot.json may still travel with the hunt,
+    # which re-derives it from its own receipt.
+    assert "reports/" not in paths and "physics-latest.json" not in paths
+    assert "reports/hunts/hunt-2026-12-01-s30.json" in paths
+
+
+def test_a_resting_campaign_carries_nothing(box):
+    deps, runner = box(next_mode="rest")
+    clock.tick(deps)
+    assert not runner.ran("carry-evidence")
 
 
 def test_the_seed_continues_the_campaign_counter(box):
