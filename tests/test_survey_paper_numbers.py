@@ -49,7 +49,7 @@ def test_draft_census_matches_the_receipts():
     the paper quietly describe a survey that no longer exists.
     """
     text = DRAFT.read_text(encoding="utf-8")
-    n = spn.census()
+    n = spn.census(only=spn.paper_sample())
     expected = {
         "target-searches": f"{n['sample']['target_searches']:,}",
         "distinct identities": f"{n['sample']['distinct_identities_in_rows']:,}",
@@ -92,6 +92,36 @@ def test_draft_claims_no_planet_and_nothing_confirmed():
     assert not offenders, offenders
 
 
+def test_every_receipt_the_paper_counts_is_still_committed():
+    """The frozen sample may only shrink by a human edit, and loudly."""
+    from lab import publish
+    present = {p.name for p in publish.HUNTS_DIR.glob("*.json")}
+    missing = sorted(spn.paper_sample() - present)
+    assert not missing, f"the draft counts receipts no longer committed: {missing}"
+
+
+def test_a_robot_landing_a_receipt_cannot_change_what_the_paper_says(tmp_path):
+    """Seen red 2026-12-02: the hunt committed hunt-2026-09-09-s30.json to main
+    unattended, the draft's census followed the live record, and main stayed
+    red until a human re-typed the paper. Here a copy of the record gains a
+    new receipt; the paper's census must not move. Positive control: the live
+    census over the same directory DOES move, so the receipt was really seen.
+    """
+    import shutil
+    from lab import publish
+    hunts = tmp_path / "hunts"
+    shutil.copytree(publish.HUNTS_DIR, hunts)
+    sample = spn.paper_sample()
+    before = spn.census(hunts, only=sample)
+    live_before = spn.census(hunts)
+    donor = hunts / "hunt-2026-09-09-s30.json"
+    shutil.copy(donor, hunts / "hunt-2099-01-01-s30.json")
+    assert spn.census(hunts, only=sample) == before
+    assert spn.census(hunts)["sample"]["target_searches"] > \
+        live_before["sample"]["target_searches"], "positive control"
+    assert "hunt-2099-01-01-s30.json" in spn.unsampled(hunts)
+
+
 def test_draft_never_calls_the_searches_targets():
     """12,898 is a count of searches. A sentence that attaches it to the word
     'targets' or 'stars' is the overstatement this reader exists to catch.
@@ -101,7 +131,7 @@ def test_draft_never_calls_the_searches_targets():
     quote the claim it is withdrawing cannot record a retraction.
     """
     text = DRAFT.read_text(encoding="utf-8")
-    searches = f"{spn.census()['sample']['target_searches']:,}"
+    searches = f"{spn.census(only=spn.paper_sample())['sample']['target_searches']:,}"
     bad = re.compile(r'(?<!")' + re.escape(searches) + r"\s+(targets|stars)\b", re.I)
     offenders = [line for line in text.splitlines() if bad.search(line)]
     assert not offenders, offenders

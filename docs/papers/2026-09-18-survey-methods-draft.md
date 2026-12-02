@@ -251,6 +251,9 @@ rather than repeated.
 **Table 1 — the survey record.** Every row is re-derived from the committed
 receipts by `scripts/survey_paper_numbers.py`. As of the newest accepted
 receipt, 2026-12-02 (the sector-30 slice frozen on 2026-09-09, finished then).
+The sample is frozen: the paper counts exactly the receipts named in
+`2026-09-18-survey-methods-draft.sample.json`, so later hunt receipts do not
+change it until the sample is deliberately re-frozen.
 
 | quantity | value | note |
 |---|---|---|
