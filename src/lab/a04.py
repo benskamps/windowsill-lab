@@ -622,13 +622,16 @@ class A04Result:
     recovered_any: bool = False
     calibration_passed: bool = False
     wall_seconds: float = 0.0
+    #: The consistent-hash key that chose the sample (``sample_targets``):
+    #: recorded so a receipt names the sample it searched.
+    seed: int = 2026
 
 
 def run_a04(sector: int = DEFAULT_SECTOR, n_targets: int = 24,
             seed: int = 2026, cache_dir=None, progress=None,
             phase=None) -> A04Result:
     t_start = time.time()
-    result = A04Result(sector=sector)
+    result = A04Result(sector=sector, seed=int(seed))
 
     if phase:
         phase("enumerate", {"sector": sector})
@@ -721,6 +724,7 @@ def to_report(r: A04Result) -> dict:
         "status": "pass" if r.calibration_passed else "null",
         "sector": r.sector,
         "targets_searched": len(r.searched),
+        "sample_seed": r.seed,
         "enumeration_note": "page-capped; a real sector holds thousands of 2-minute targets",
         "period_grid": {"lo_days": P_LO, "hi_days": P_HI, "n": N_PERIODS},
         "detrend_window_days": DETREND_WINDOW_DAYS,
