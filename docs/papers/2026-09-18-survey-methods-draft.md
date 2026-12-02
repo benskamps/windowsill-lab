@@ -38,14 +38,14 @@ table against that reader, cell by cell.
 ## Abstract
 
 We describe a small archival transit search built to be checkable rather than
-productive, and report the full disposition record of its first 12,898
+productive, and report the full disposition record of its first 13,063
 target-searches over seven TESS sectors. Every one of the 116 detections above
 the SDE = 8.0 threshold carries a machine disposition drawn from a closed
 18-term vocabulary that contains no word for "planet"; the terminal machine
 state is `lead-awaiting-human-review`. The search recovers nine known
 transiting planets that were not designated in advance, returns zero candidates
-from 1,850 phase-scrambled placebo light curves, measures a per-host injection
-depth limit for 1,565 hosts and bars 384 of them from aggregate sensitivity
+from 1,875 phase-scrambled placebo light curves, measures a per-host injection
+depth limit for 1,579 hosts and bars 387 of them from aggregate sensitivity
 statements on their own measured blindness, and refuses five of its own hunt
 receipts outright when their controls fail. Of seven leads the pipeline minted,
 five were subsequently killed by the survey's own gates, one is parked on a
@@ -195,7 +195,7 @@ that fact in a field named for it (`threshold_below_null_max: true`) rather
 than leaving it to be noticed. Thirteen of those 325,000 draws exceeded the
 threshold, giving a per-target false-alarm probability at threshold of
 ≤ 6.4 × 10⁻⁵ at 95 % confidence, and therefore an expectation of roughly **0.8
-false crossings across the 12,898 searches in this sample**, if that null
+false crossings across the 13,063 searches in this sample**, if that null
 describes the whole sample — which it was not measured over.
 
 So the threshold does not sit above the noise. It sits where a per-target
@@ -250,27 +250,27 @@ rather than repeated.
 
 **Table 1 — the survey record.** Every row is re-derived from the committed
 receipts by `scripts/survey_paper_numbers.py`. As of the newest accepted
-receipt, 2026-09-13.
+receipt, 2026-12-02 (the sector-30 slice frozen on 2026-09-09, finished then).
 
 | quantity | value | note |
 |---|---|---|
-| target-searches | 12,898 | sum over receipts of work done; **not** a count of stars |
-| distinct identities | 12,151 | distinct TICs appearing in searched rows |
+| target-searches | 13,063 | sum over receipts of work done; **not** a count of stars |
+| distinct identities | 12,315 | distinct TICs appearing in searched rows |
 | pilot stars counted by a floor | 551 | schema-0 pilot; identities not individually recorded |
-| rows attempted | 13,524 | |
-| rows with no usable product | 1,094 | |
+| rows attempted | 13,726 | |
+| rows with no usable product | 1,131 | |
 | rows that errored | 83 | |
-| receipts accepted | 75 | |
+| receipts accepted | 76 | |
 | receipts refused | 5 | refused by their own controls; §3.3 |
 | receipts superseded | 1 | extended by a later run; excluded to avoid double-counting |
 | above threshold | 116 | distinct stars, SDE ≥ 8.0, newest verdict |
 | dispositioned | 116 / 116 | from the closed 18-term vocabulary; 14 terms used |
-| Stage-2 rows | 1,758 | targets that paid for a per-target null |
-| injections run | 31,644 | |
-| injections recovered | 20,538 | 64.9 % |
-| ladder hosts | 1,565 | hosts with a measured per-period depth limit |
-| hosts barred as insensitive | 384 | could not recover a 1 % transit at any ladder period |
-| placebo scrambles | 1,850 | |
+| Stage-2 rows | 1,774 | targets that paid for a per-target null |
+| injections run | 31,932 | |
+| injections recovered | 20,764 | 65.0 % |
+| ladder hosts | 1,579 | hosts with a measured per-period depth limit |
+| hosts barred as insensitive | 387 | could not recover a 1 % transit at any ladder period |
+| placebo scrambles | 1,875 | |
 | placebo candidates | 0 | |
 | known planets recovered | 9 | none designated in advance |
 | leads minted | 7 | |
@@ -281,16 +281,16 @@ receipt, 2026-09-13.
 
 ### 3.1 The denominator, stated precisely
 
-`12,898` is a count of **target-searches**, not of stars. The aggregator sums
+`13,063` is a count of **target-searches**, not of stars. The aggregator sums
 it per receipt on purpose — re-searching a star in a later slice really is more
 work — but a survey's denominator is stars, and the two differ here. Of the
-12,347 searched rows carrying identities, 12,151 are distinct; the remaining
+12,512 searched rows carrying identities, 12,315 are distinct; the remaining
 551 belong to a pre-A05 pilot receipt that recorded a noise floor over its
 sample rather than a row per star, so those identities are not individually
-recoverable and may overlap the 12,151.
+recoverable and may overlap the 12,315.
 
-The honest statement is therefore: **12,898 target-searches over at least
-12,151 and at most 12,702 distinct stars**, across TESS sectors 2, 3, 30, 31,
+The honest statement is therefore: **13,063 target-searches over at least
+12,315 and at most 12,866 distinct stars**, across TESS sectors 2, 3, 30, 31,
 35, 42 and 96. We use the search count where the quantity is work and the
 identity count where the quantity is sky, and we do not average the two.
 
@@ -385,8 +385,8 @@ against a number the receipt does not hold.
 Nine recoveries is a weak statement about completeness and we do not
 strengthen it. The survey does not report an occurrence rate, a detection
 efficiency curve, or a completeness fraction, because the sample was selected
-by a hash rather than by any astrophysical criterion and because 384 of its
-1,565 measured hosts are barred as insensitive (§4.3). What the recoveries
+by a hash rather than by any astrophysical criterion and because 387 of its
+1,579 measured hosts are barred as insensitive (§4.3). What the recoveries
 establish is that the pipeline end to end — detrend, search, grade, disposition
 — returns real transiting planets from real archival data without being told
 where to look.
@@ -403,7 +403,7 @@ recorded on the row.
 
 ### 4.2 What the search refuses to find
 
-1,850 phase-scrambled light curves — same flux values, same cadence times, same
+1,875 phase-scrambled light curves — same flux values, same cadence times, same
 gaps, same noise distribution, zero phase coherence — were run through the
 **full** search and vetting ladder, not merely the ranker. They produced **zero**
 candidates.
@@ -427,12 +427,12 @@ two epochs, chosen before any hunt ran and never retuned — and a missed 0.2 %
 injection is not a failure but the measurement: it degrades that host's depth
 limit *d*_min and weakens the null statement the survey may make about it.
 
-31,644 injections were run and 20,538 recovered. 1,565 hosts carry a measured
+31,932 injections were run and 20,764 recovered. 1,579 hosts carry a measured
 depth limit; the median limit is 0.2 % at all three ladder periods, which is
 the ladder's own floor rung, so the true limit for a typical host is somewhere
 below 0.2 % and this ladder cannot say where.
 
-**384 of the 1,565 hosts — 24.5 % — cannot recover a 1 % injection at any
+**387 of the 1,579 hosts — 24.5 % — cannot recover a 1 % injection at any
 ladder period** and are barred from aggregate sensitivity statements entirely.
 A survey that averaged those hosts in would be reporting a sensitivity its
 photometry never had on a quarter of its sample.
@@ -444,7 +444,7 @@ by a deterministic hash of (seed, TIC) **with no SDE filter**, so a control
 member may legitimately host a real astrophysical signal and drag the KS
 statistic. Filtering controls by outcome would bias the very calibration the
 control exists to test; a KS statistic degraded by a real signal is
-investigated, not excluded. Across 74 accepted receipts, 1,287 control members
+investigated, not excluded. Across 75 accepted receipts, 1,301 control members
 were graded, with a maximum KS statistic of 0.343.
 
 Absence of a verdict is not a passed gate, and the survey learned this the
@@ -1014,7 +1014,7 @@ referee should trust:
 |---|---|
 | "stellar and L-type companions excluded by two orders of magnitude" | overstated; correct answer is 10–48× for stars, early-L marginal, cut-off T ≲ 1,800 K |
 | "the fit and catalogue densities agree to 11 %" | wrong; caused by converting one side to cgs and not the other. The factor-1.56 tension is real |
-| "12,898 targets searched" | a count of target-searches, not of stars; §3.1 |
+| "13,063 targets searched" | a count of target-searches, not of stars; §3.1 |
 | "the refit covered sectors 27–97" | a range nobody can re-derive: the 2026-09-18 receipts record no sector list, and the two readings of the DV bitmap disagree about the top end. What is supported is 24 sectors beginning at sector 27. Corrected 2026-09-19; §6.4, §7 |
 | "SPOC has redetected it in every 2-minute sector since 2018" / "never promoted to TOI in seven years" | wrong on both counts. The DV product's own `sectorsObserved` bitmap marks 23 sectors, none early; the §7 run found light curves beginning at sector 27. Coverage starts in 2020 and spans 1,897 days ≈ 5.2 years. Retracted 2026-09-19 against the committed DV XML; §1, §6.2, §6.5 |
 | "Mann+2019 mass 0.72 M☉" | wrong, and no derivation for it ever existed. Mann+2019 gives 0.605 M☉ at this star's M_K and reaches 0.72 only at M_K = 4.19, 0.79 mag brighter. Retracted 2026-09-18 against the authors' own posterior; §6.4, §7 |
