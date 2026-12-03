@@ -529,23 +529,23 @@
     }
   ],
   "total": 41,
-  "last_run": "2026-12-02T14:00:03.766307+00:00",
-  "runs": 112,
-  "temp_c": 92.1,
+  "last_run": "2026-12-03T08:01:51.578874+00:00",
+  "runs": 113,
+  "temp_c": 81.9,
   "latest_report": {
-    "date": "2026-12-02",
-    "milestone": "C01",
+    "date": "2026-12-03",
+    "milestone": "K01",
     "verdict": "verified",
-    "headline": "OEIS A000045: 40 terms matched byte-for-byte; Lucas\u2013Lehmer residue for 2^31\u22121 is 0",
+    "headline": "Kuramoto synchronization (N=2000, \u03b3=0.5): \u03c7=N\u00b7Var(r) peaks at K_c=0.9942 vs exact 2\u03b3=1.0000 (rel. err 0.6%); ordered branch \u221a(1\u2212K_c/K) matched to 1.9e-04 over 7 couplings \u00b7 95s",
     "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/latest.html",
-    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-02-0900-c01.json",
+    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-03-0301-k01.json",
     "machine": "linux-rocm",
-    "at": "2026-12-02T14:00:03.766307+00:00"
+    "at": "2026-12-03T08:01:51.578874+00:00"
   },
   "archive_url": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html",
-  "updated": "2026-12-02T14:00:39.016778+00:00",
+  "updated": "2026-12-03T08:02:04.038163+00:00",
   "provenance": {
-    "code_sha": "0f8f777",
+    "code_sha": "ed93fdf",
     "env": "python 3.14.4 \u00b7 linux",
     "deps": {
       "torch": "2.10.0.dev20251031+rocm6.4",
@@ -554,6 +554,16 @@
     }
   },
   "reports": [
+    {
+      "date": "2026-12-03",
+      "milestone": "K01",
+      "verdict": "verified",
+      "headline": "Kuramoto synchronization (N=2000, \u03b3=0.5): \u03c7=N\u00b7Var(r) peaks at K_c=0.9942 vs exact 2\u03b3=1.0000 (rel. err 0.6%); ordered branch \u221a(1\u2212K_c/K) matched to 1.9e-04 over 7 couplings \u00b7 95s",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-12-03-0301-k01",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-03-0301-k01.json",
+      "machine": "linux-rocm",
+      "at": "2026-12-03T08:01:51.578874+00:00"
+    },
     {
       "date": "2026-12-02",
       "milestone": "C01",
@@ -3181,13 +3191,13 @@
     }
   ],
   "turns": {
-    "count": 360,
-    "today": 2,
+    "count": 361,
+    "today": 1,
     "last_by_machine": {
       "windows-cuda": "2026-09-09T16:32:20.064436+00:00",
-      "linux-rocm": "2026-12-02T14:00:03.766307+00:00"
+      "linux-rocm": "2026-12-03T08:01:51.578874+00:00"
     },
-    "expected_interval_h": 3
+    "expected_interval_h": 6
   },
   "tests": {
     "windows-cuda": {
@@ -3201,12 +3211,12 @@
       "gpu_tests_ran": false
     },
     "linux-rocm": {
-      "status": "fail",
-      "detail": "2600 passed, 7 failed, 2 skipped; the GPU-gated tests ran",
-      "at": "2026-12-02T02:35:44.516498+00:00",
+      "status": "pass",
+      "detail": "2749 passed, 0 failed, 2 skipped; the GPU-gated tests ran",
+      "at": "2026-12-03T02:14:37.674104+00:00",
       "machine": "linux-rocm",
-      "passed": 2600,
-      "failed": 7,
+      "passed": 2749,
+      "failed": 0,
       "skipped": 2,
       "gpu_tests_ran": true
     }
@@ -3281,7 +3291,7 @@
     "why_now": "Every unknown in the catalogue has been priced and none attempted. Pricing is the half this box is good at and the half that cannot produce a result.",
     "set_on": "2026-08-24",
     "deadline": "2026-09-24",
-    "days_remaining": -69,
+    "days_remaining": -70,
     "state": "MET",
     "conditions": {
       "every_track_charted": true,
