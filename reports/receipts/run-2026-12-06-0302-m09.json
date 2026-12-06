@@ -1,0 +1,110 @@
+{
+  "L_values": [
+    16,
+    32,
+    64
+  ],
+  "T": 0.7,
+  "abs_mag": [
+    0.4797222316265106,
+    0.2824631929397583,
+    0.14199678599834442
+  ],
+  "abs_mag_err": [
+    0.002910902490839362,
+    0.002913183066993952,
+    0.0018060568254441023
+  ],
+  "acceptance": [
+    0.5560777187347412,
+    0.5586104989051819,
+    0.558567464351654
+  ],
+  "chi": [
+    3.0957412719726562,
+    12.402300834655762,
+    19.06736183166504
+  ],
+  "config": {
+    "L_values": [
+      16,
+      32,
+      64
+    ],
+    "T": 0.7,
+    "model": "heisenberg",
+    "n_burnin": 8000,
+    "n_sweeps": 20000,
+    "over_relax": 3,
+    "seed": 1363,
+    "updater": "metropolis"
+  },
+  "energy": [
+    -1.1640666723251343,
+    -1.1486592292785645,
+    -1.1482375860214233
+  ],
+  "experiment": "M09-heisenberg",
+  "generated_at": "2026-12-06T08:02:04.780825+00:00",
+  "headline": "2D Heisenberg (T=0.7): ⟨|m|⟩ drifts 0.480, 0.282, 0.142 across L=16, 32, 64 (ratios 0.589 → 0.503) — Mermin–Wagner confirmed: no finite-T order · 108s on CPU",
+  "monotone_decreasing": true,
+  "provenance": {
+    "dependencies": {
+      "matplotlib": "3.11.1",
+      "numpy": "2.5.1",
+      "torch": "2.10.0.dev20251031+rocm6.4"
+    },
+    "platform": "linux-x86_64",
+    "python": "3.14.4",
+    "source_clean": true,
+    "source_commit": "5c6af2f12e75074c8d91d8aab9e10537f18a1fc9",
+    "source_diff_sha256": null,
+    "source_tree_sha256": "e6952791bd7222be6c85c0e373d60a6d77d390a8489f669c4e0104445f763601"
+  },
+  "public_receipt": {
+    "claim_boundary": "Saved measurements can be regraded; this receipt is not a simulation rerun.",
+    "omitted": [],
+    "planned": {
+      "chosen": "M09",
+      "planner": "v5",
+      "reason": "planner v5: M09 verified-canary (score 0.07) beats M17 verified-canary (0.07)",
+      "scoreboard": [
+        {
+          "cls": "verified-canary",
+          "mid": "M09",
+          "score": 0.0714
+        },
+        {
+          "cls": "verified-canary",
+          "mid": "M17",
+          "score": 0.0659
+        },
+        {
+          "cls": "verified-canary",
+          "mid": "A04",
+          "score": 0.057
+        }
+      ]
+    },
+    "scheduler": {
+      "device": "cuda",
+      "device_applied": true,
+      "seed": 1363,
+      "seed_applied": true
+    },
+    "schema": "windowsill.measurement-receipt.v1",
+    "source_report_sha256": "71ba1455dfbf1d21735989b4238dcf998642354f59f92b77b2253231119d5b29"
+  },
+  "ratios": [
+    0.5888057178047795,
+    0.5027089884543947
+  ],
+  "report_schema_version": 1,
+  "reproduction": {
+    "regrade": "python -m lab.cli verify M09",
+    "rerun": "python -m lab.cli m09"
+  },
+  "slope_vs_inv_L": 7.077306611197336,
+  "updater": "metropolis",
+  "wall_seconds": 108.3992075920105
+}
