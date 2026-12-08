@@ -1,0 +1,432 @@
+{
+  "calibration_passed": false,
+  "candidates": [
+    {
+      "catalog": {
+        "ctoi_alias_n": null,
+        "ctoi_period_days": null,
+        "ctoi_table_age_days": 6.20109052485338,
+        "disposition": null,
+        "known_ctoi": null,
+        "known_planet": null,
+        "known_toi": null,
+        "n_ctoi": 0,
+        "published_period_days": null,
+        "tic": "115443990"
+      },
+      "depth": 0.26742308693470696,
+      "known_planet": null,
+      "period_days": 0.7555177191918163,
+      "phase": 0.92,
+      "sde": 8.945932936481695,
+      "tic": "115443990",
+      "vetting": {
+        "depth_even": 0.3360436810594196,
+        "depth_odd": 0.3361302109218154,
+        "depth_sigma": 84.81434924276294,
+        "n_events": 34,
+        "odd_even_sigma": 0.015741376672094187,
+        "secondary_depth": 0.08484399002293497,
+        "secondary_sigma": 29.6621013848232,
+        "secondary_window_phase": 0.028397041346869926,
+        "verdict": "eclipsing-binary-secondary"
+      }
+    }
+  ],
+  "candidates_vetted": true,
+  "claim_boundary": "A SAMPLE of one sector, not the whole sector: a full TESS sector holds thousands of 2-minute targets and this run searches a deterministic subset, so no completeness or occurrence-rate statement is implied. The graded claim is RECOVERY of already-confirmed planets by a search that was not told about them, plus a measured false-alarm floor — it is not a discovery, and nothing here is submitted to ExoFOP. Depths are reported, not graded: the running-median detrend biases them low for long transits, which the injections quantify. Published periods are read only at grading time and never enter the search.",
+  "control_passed": false,
+  "detrend_window_days": 0.5,
+  "enumeration_note": "page-capped; a real sector holds thousands of 2-minute targets",
+  "experiment": "A04-blind-transit-search",
+  "false_alarm_max": 7.953328601254646,
+  "false_alarm_median": 4.582974836721502,
+  "false_alarm_sde": [
+    3.8424766197424494,
+    3.5002989189653047,
+    3.843718645545185,
+    7.698529367512208,
+    4.843485348407067,
+    4.76839755425892,
+    4.333187562579053,
+    4.582974836721502,
+    7.953328601254646,
+    5.083976224016002,
+    5.1454058685038095,
+    3.017965555685303,
+    4.773366674609108,
+    4.98185054777364,
+    4.594007498320976,
+    4.315434390916974,
+    4.430115991860096,
+    4.15143502994305,
+    4.246748014916718,
+    6.886075932623719,
+    3.4537110767462416,
+    7.030971159877669,
+    4.080320011252809
+  ],
+  "floor_clear": true,
+  "generated_at": "2026-12-08T08:31:04.989457+00:00",
+  "headline": "blind search of 26 sector-2 targets: 2/2 known planets recovered without being told where; 0/3 injections recovered; 1 candidate(s) vetted; noise floor max SDE 8.0 vs threshold 8.0",
+  "injections": [
+    {
+      "host_tic": "115443990",
+      "injected_depth": 0.01,
+      "injected_period_days": 3.7,
+      "period_error_frac": 0.7958060218400497,
+      "recovered": false,
+      "recovered_depth": 0.2673956492281343,
+      "recovered_period_days": 0.7555177191918163,
+      "sde": 8.947036939819288
+    },
+    {
+      "host_tic": "115443990",
+      "injected_depth": 0.004,
+      "injected_period_days": 2.3,
+      "period_error_frac": 0.6715140351339929,
+      "recovered": false,
+      "recovered_depth": 0.2673972634860068,
+      "recovered_period_days": 0.7555177191918163,
+      "sde": 8.947850343009472
+    },
+    {
+      "host_tic": "115443990",
+      "injected_depth": 0.002,
+      "injected_period_days": 5.1,
+      "period_error_frac": 0.8518592707467026,
+      "recovered": false,
+      "recovered_depth": 0.26738903073206244,
+      "recovered_period_days": 0.7555177191918163,
+      "sde": 8.945423893533219
+    }
+  ],
+  "period_grid": {
+    "hi_days": 15.0,
+    "lo_days": 0.5,
+    "n": 3000
+  },
+  "period_tolerance_frac": 0.01,
+  "provenance": {
+    "dependencies": {
+      "matplotlib": "3.11.1",
+      "numpy": "2.5.1",
+      "torch": "2.10.0.dev20251031+rocm6.4"
+    },
+    "platform": "linux-x86_64",
+    "python": "3.14.4",
+    "source_clean": true,
+    "source_commit": "7068d3d11637b46d70a5916eb5b1f94962b52bdc",
+    "source_diff_sha256": null,
+    "source_tree_sha256": "e6952791bd7222be6c85c0e373d60a6d77d390a8489f669c4e0104445f763601"
+  },
+  "public_receipt": {
+    "claim_boundary": "Saved measurements can be regraded; this receipt is not a simulation rerun.",
+    "omitted": [],
+    "planned": {
+      "chosen": "A04",
+      "planner": "v5",
+      "reason": "planner v5: A04 verified-canary (score 0.06) beats M03 verified-canary (0.03)",
+      "scoreboard": [
+        {
+          "cls": "verified-canary",
+          "mid": "A04",
+          "score": 0.057
+        },
+        {
+          "cls": "verified-canary",
+          "mid": "M03",
+          "score": 0.026
+        },
+        {
+          "cls": "verified-canary",
+          "mid": "K03",
+          "score": 0.0118
+        }
+      ]
+    },
+    "scheduler": {
+      "device": "cuda",
+      "device_applied": false,
+      "seed": 1371,
+      "seed_applied": true
+    },
+    "schema": "windowsill.measurement-receipt.v1",
+    "source_report_sha256": "4ed33e3df47d16684b84a0fb15cc80080bb018ff5acb7ffd992ff0b485dce17d"
+  },
+  "recovered_any": true,
+  "recoveries": [
+    {
+      "depth": 0.009862739317458291,
+      "known_planet": "WASP-18 b",
+      "period_days": 0.9416354542647258,
+      "period_error_frac": 0.00019461875906956472,
+      "phase": 0.4075,
+      "published_period_days": 0.94145223,
+      "recovered": true,
+      "sde": 10.202305054692463,
+      "tic": "100100827"
+    },
+    {
+      "depth": 0.005441491409931332,
+      "known_planet": "HIP 65 A b",
+      "period_days": 0.9812412183904988,
+      "period_error_frac": 0.00027301289769821047,
+      "phase": 0.445,
+      "published_period_days": 0.9809734,
+      "recovered": true,
+      "sde": 14.220192786100304,
+      "tic": "201248411"
+    }
+  ],
+  "report_schema_version": 1,
+  "reproduction": {
+    "regrade": "python -m lab.cli verify A04",
+    "rerun": "python -m lab.cli a04"
+  },
+  "sample_seed": 1371,
+  "sde_threshold": 8.0,
+  "searched": [
+    {
+      "depth": 0.009862739317458291,
+      "known_planet": "WASP-18 b",
+      "period_days": 0.9416354542647258,
+      "period_error_frac": 0.00019461875906956472,
+      "phase": 0.4075,
+      "published_period_days": 0.94145223,
+      "recovered": true,
+      "sde": 10.202305054692463,
+      "tic": "100100827"
+    },
+    {
+      "catalog": {
+        "ctoi_alias_n": null,
+        "ctoi_period_days": null,
+        "ctoi_table_age_days": 6.20109052485338,
+        "disposition": null,
+        "known_ctoi": null,
+        "known_planet": null,
+        "known_toi": null,
+        "n_ctoi": 0,
+        "published_period_days": null,
+        "tic": "115443990"
+      },
+      "depth": 0.26742308693470696,
+      "known_planet": null,
+      "period_days": 0.7555177191918163,
+      "phase": 0.92,
+      "sde": 8.945932936481695,
+      "tic": "115443990",
+      "vetting": {
+        "depth_even": 0.3360436810594196,
+        "depth_odd": 0.3361302109218154,
+        "depth_sigma": 84.81434924276294,
+        "n_events": 34,
+        "odd_even_sigma": 0.015741376672094187,
+        "secondary_depth": 0.08484399002293497,
+        "secondary_sigma": 29.6621013848232,
+        "secondary_window_phase": 0.028397041346869926,
+        "verdict": "eclipsing-binary-secondary"
+      }
+    },
+    {
+      "depth": 6.81628005275714e-05,
+      "known_planet": null,
+      "period_days": 0.50477304001115,
+      "phase": 0.3575,
+      "sde": 3.8424766197424494,
+      "tic": "13141779"
+    },
+    {
+      "depth": 0.005177802284560995,
+      "known_planet": null,
+      "period_days": 1.1439943387729332,
+      "phase": 0.7775,
+      "sde": 3.5002989189653047,
+      "tic": "149540525"
+    },
+    {
+      "depth": 0.0002943286754326646,
+      "known_planet": null,
+      "period_days": 6.999022159970724,
+      "phase": 0.32,
+      "sde": 3.843718645545185,
+      "tic": "167654890"
+    },
+    {
+      "depth": 0.05094310240368838,
+      "known_planet": null,
+      "period_days": 0.9065160392870993,
+      "phase": 0.7575,
+      "sde": 7.698529367512208,
+      "tic": "177309964"
+    },
+    {
+      "depth": 0.00010178642313218855,
+      "known_planet": null,
+      "period_days": 1.410505530374368,
+      "phase": 0.5225,
+      "sde": 4.843485348407067,
+      "tic": "183560028"
+    },
+    {
+      "depth": 0.005441491409931332,
+      "known_planet": "HIP 65 A b",
+      "period_days": 0.9812412183904988,
+      "period_error_frac": 0.00027301289769821047,
+      "phase": 0.445,
+      "published_period_days": 0.9809734,
+      "recovered": true,
+      "sde": 14.220192786100304,
+      "tic": "201248411"
+    },
+    {
+      "depth": 0.00010707131922826907,
+      "known_planet": null,
+      "period_days": 1.0336729048081406,
+      "phase": 0.004999999999999893,
+      "sde": 4.76839755425892,
+      "tic": "20897314"
+    },
+    {
+      "depth": 0.0005171643906525247,
+      "known_planet": null,
+      "period_days": 4.338372817164132,
+      "phase": 0.285,
+      "sde": 4.333187562579053,
+      "tic": "214664699"
+    },
+    {
+      "depth": 0.0010684715368188824,
+      "known_planet": null,
+      "period_days": 1.2348317408055136,
+      "phase": 0.3125,
+      "sde": 4.582974836721502,
+      "tic": "246846530"
+    },
+    {
+      "depth": 0.00017212089871043723,
+      "known_planet": null,
+      "period_days": 0.5126024048835387,
+      "phase": 0.37,
+      "sde": 7.953328601254646,
+      "tic": "260304277"
+    },
+    {
+      "depth": 0.0005604193415693626,
+      "known_planet": null,
+      "period_days": 1.1351151109468915,
+      "phase": 0.2725,
+      "sde": 5.083976224016002,
+      "tic": "260351280"
+    },
+    {
+      "depth": 0.0003004596585233221,
+      "known_planet": null,
+      "period_days": 0.9391798411515654,
+      "phase": 0.5375,
+      "sde": 5.1454058685038095,
+      "tic": "271808515"
+    },
+    {
+      "depth": 0.00039208056718820217,
+      "known_planet": null,
+      "period_days": 2.0127959029542475,
+      "phase": 0.225,
+      "sde": 3.017965555685303,
+      "tic": "272086938"
+    },
+    {
+      "depth": 8.459103178271032e-05,
+      "known_planet": null,
+      "period_days": 2.479991127229416,
+      "phase": 0.0575,
+      "sde": 4.773366674609108,
+      "tic": "279741379"
+    },
+    {
+      "depth": 0.0005941972255379957,
+      "known_planet": null,
+      "period_days": 1.0684842186649721,
+      "phase": 0.1125,
+      "sde": 4.98185054777364,
+      "tic": "294667474"
+    },
+    {
+      "depth": 4.6668044264563946e-05,
+      "known_planet": null,
+      "period_days": 1.0309858728101273,
+      "phase": 0.014999999999999902,
+      "sde": 4.594007498320976,
+      "tic": "327939532"
+    },
+    {
+      "depth": 8.98831284510404e-05,
+      "known_planet": null,
+      "period_days": 0.5154338587652967,
+      "phase": 0.3075,
+      "sde": 4.315434390916974,
+      "tic": "34015085"
+    },
+    {
+      "depth": 0.000979555445977942,
+      "known_planet": null,
+      "period_days": 0.5883976528586589,
+      "phase": 0.475,
+      "sde": 4.430115991860096,
+      "tic": "382098485"
+    },
+    {
+      "depth": 0.00024341803189020794,
+      "known_planet": null,
+      "period_days": 4.472957304211125,
+      "phase": 0.9675,
+      "sde": 4.15143502994305,
+      "tic": "382244430"
+    },
+    {
+      "depth": 0.00019916297193445232,
+      "known_planet": null,
+      "period_days": 0.6076361171079477,
+      "phase": 0.275,
+      "sde": 4.246748014916718,
+      "tic": "382423918"
+    },
+    {
+      "depth": 0.005841043864150963,
+      "known_planet": null,
+      "period_days": 1.0838135019588746,
+      "phase": 0.0024999999999999467,
+      "sde": 6.886075932623719,
+      "tic": "394230613"
+    },
+    {
+      "depth": 0.0005401009651153643,
+      "known_planet": null,
+      "period_days": 5.057575721706611,
+      "phase": 0.0875,
+      "sde": 3.4537110767462416,
+      "tic": "47354212"
+    },
+    {
+      "depth": 0.00011497650711167484,
+      "known_planet": null,
+      "period_days": 0.6518296103138331,
+      "phase": 0.1825,
+      "sde": 7.030971159877669,
+      "tic": "55399514"
+    },
+    {
+      "depth": 0.0007631411472208693,
+      "known_planet": null,
+      "period_days": 2.4684203325029452,
+      "phase": 0.625,
+      "sde": 4.080320011252809,
+      "tic": "9068226"
+    }
+  ],
+  "sector": 2,
+  "status": "null",
+  "targets_searched": 26,
+  "wall_seconds": 1846.9522759914398
+}
