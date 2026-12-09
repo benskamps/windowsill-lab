@@ -529,23 +529,23 @@
     }
   ],
   "total": 41,
-  "last_run": "2026-12-08T08:31:04.989457+00:00",
-  "runs": 118,
-  "temp_c": 80.6,
+  "last_run": "2026-12-09T08:13:22.167346+00:00",
+  "runs": 119,
+  "temp_c": 85.5,
   "latest_report": {
-    "date": "2026-12-08",
-    "milestone": "A04",
-    "verdict": "unscored",
-    "headline": "blind search of 26 sector-2 targets: 2/2 known planets recovered without being told where; 0/3 injections recovered; 1 candidate(s) vetted; noise floor max SDE 8.0 vs threshold 8.0",
+    "date": "2026-12-09",
+    "milestone": "M03",
+    "verdict": "verified",
+    "headline": "data collapse: M\u00b7L^(\u03b2/\u03bd) onto one master curve at \u03b2/\u03bd=0.124 (2D Ising \u03b2=1/8 \u2192 \u03b2/\u03bd=0.125, loss=1.5e-02) \u00b7 786s",
     "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/latest.html",
-    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-08-0331-a04.json",
+    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-09-0313-m03.json",
     "machine": "linux-rocm",
-    "at": "2026-12-08T08:31:04.989457+00:00"
+    "at": "2026-12-09T08:13:22.167346+00:00"
   },
   "archive_url": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html",
-  "updated": "2026-12-08T08:31:16.764908+00:00",
+  "updated": "2026-12-09T08:13:38.338556+00:00",
   "provenance": {
-    "code_sha": "7068d3d",
+    "code_sha": "29a7628",
     "env": "python 3.14.4 \u00b7 linux",
     "deps": {
       "torch": "2.10.0.dev20251031+rocm6.4",
@@ -554,6 +554,16 @@
     }
   },
   "reports": [
+    {
+      "date": "2026-12-09",
+      "milestone": "M03",
+      "verdict": "verified",
+      "headline": "data collapse: M\u00b7L^(\u03b2/\u03bd) onto one master curve at \u03b2/\u03bd=0.124 (2D Ising \u03b2=1/8 \u2192 \u03b2/\u03bd=0.125, loss=1.5e-02) \u00b7 786s",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-12-09-0313-m03",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-09-0313-m03.json",
+      "machine": "linux-rocm",
+      "at": "2026-12-09T08:13:22.167346+00:00"
+    },
     {
       "date": "2026-12-08",
       "milestone": "A04",
@@ -3241,11 +3251,11 @@
     }
   ],
   "turns": {
-    "count": 366,
+    "count": 367,
     "today": 1,
     "last_by_machine": {
       "windows-cuda": "2026-09-09T16:32:20.064436+00:00",
-      "linux-rocm": "2026-12-08T08:31:04.989457+00:00"
+      "linux-rocm": "2026-12-09T08:13:22.167346+00:00"
     },
     "expected_interval_h": 6
   },
@@ -3263,7 +3273,7 @@
     "linux-rocm": {
       "status": "fail",
       "detail": "2746 passed, 3 failed, 2 skipped; the GPU-gated tests ran",
-      "at": "2026-12-08T02:14:19.266537+00:00",
+      "at": "2026-12-09T02:16:25.975184+00:00",
       "machine": "linux-rocm",
       "passed": 2746,
       "failed": 3,
@@ -3341,7 +3351,7 @@
     "why_now": "Every unknown in the catalogue has been priced and none attempted. Pricing is the half this box is good at and the half that cannot produce a result.",
     "set_on": "2026-08-24",
     "deadline": "2026-09-24",
-    "days_remaining": -75,
+    "days_remaining": -76,
     "state": "MET",
     "conditions": {
       "every_track_charted": true,
