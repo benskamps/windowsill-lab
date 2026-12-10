@@ -1,0 +1,666 @@
+{
+  "claim_boundary": "Finite-N (N=2000) linear-response exponents on the regular (deterministic-quantile, tail-clipped) Lorentzian Kuramoto model, measured over eps in [0.02, 0.32] with per-column field ladders and a refusing linearity gate; two observables, one per branch (cos-theta below K_c, longitudinal r above). This grades the measurement's validity, not which published exponent pair is right: the Daido-vs-Hong comparison is reported with its sigma-distances and left to the reader. No infinite-N claim, no claim outside the swept eps window.",
+  "columns_above": [
+    {
+      "K": 1.02,
+      "baseline": 0.13979711868246908,
+      "branch": "above",
+      "chi": 19.982484596121953,
+      "eps": 0.02,
+      "fit": {
+        "intercept": 0.13998328733741994,
+        "r2": 0.9992939745922311,
+        "slope": 19.982484596121953,
+        "stderr": 0.3755761621791402
+      },
+      "h_ladder": [
+        0.0,
+        0.0003871751294630107,
+        0.0007743502589260214,
+        0.0011615253883890321
+      ],
+      "half_window_drift": 0.0016554871549819827,
+      "obs": [
+        0.13979711868246908,
+        0.14784179332651093,
+        0.15577166556607505,
+        0.1629428981376015
+      ],
+      "ok": true,
+      "pilot_chi": 17.218736843745475,
+      "reason": null,
+      "secant_spread": 0.07051314662860475,
+      "secants": [
+        20.77787035339626,
+        20.481357494636583,
+        18.52193497416148
+      ]
+    },
+    {
+      "K": 1.031748021039364,
+      "baseline": 0.175904211368435,
+      "branch": "above",
+      "chi": 12.644873409221226,
+      "eps": 0.03174802103936399,
+      "fit": {
+        "intercept": 0.17602546287805831,
+        "r2": 0.9997226859023896,
+        "slope": 12.644873409221226,
+        "stderr": 0.14891748342476155
+      },
+      "h_ladder": [
+        0.0,
+        0.0005675674627572621,
+        0.0011351349255145243,
+        0.0017027023882717864
+      ],
+      "half_window_drift": 0.001643673798281009,
+      "obs": [
+        0.175904211368435,
+        0.18330280687899986,
+        0.1905418042760789,
+        0.1974139412952702
+      ],
+      "ok": true,
+      "pilot_chi": 11.746033915122217,
+      "reason": null,
+      "secant_spread": 0.04153091983487711,
+      "secants": [
+        13.035623068704853,
+        12.754426340635765,
+        12.108053174518213
+      ]
+    },
+    {
+      "K": 1.050396841995795,
+      "baseline": 0.21946663462528238,
+      "branch": "above",
+      "chi": 7.9282613493836225,
+      "eps": 0.05039684199579492,
+      "fit": {
+        "intercept": 0.21975848051342448,
+        "r2": 0.9987836573861704,
+        "slope": 7.9282613493836225,
+        "stderr": 0.1956388978047621
+      },
+      "h_ladder": [
+        0.0,
+        0.0010458518192833026,
+        0.0020917036385666053,
+        0.003137555457849908
+      ],
+      "half_window_drift": 0.0002704782820606155,
+      "obs": [
+        0.21946663462528238,
+        0.22828954152699443,
+        0.23673904237473647,
+        0.24428942286272287
+      ],
+      "ok": true,
+      "pilot_chi": 6.374389319545454,
+      "reason": null,
+      "secant_spread": 0.08748601296150071,
+      "secants": [
+        8.436096528242581,
+        8.07906119390057,
+        7.219359711168732
+      ]
+    },
+    {
+      "K": 1.08,
+      "baseline": 0.27267724039626745,
+      "branch": "above",
+      "chi": 4.935146925644984,
+      "eps": 0.08000000000000003,
+      "fit": {
+        "intercept": 0.2729922553093593,
+        "r2": 0.9987515334383881,
+        "slope": 4.935146925644984,
+        "stderr": 0.12338001444486459
+      },
+      "h_ladder": [
+        0.0,
+        0.0017206708887828586,
+        0.003441341777565717,
+        0.005162012666348576
+      ],
+      "half_window_drift": 0.0002801309458994039,
+      "obs": [
+        0.27267724039626745,
+        0.2817626668177733,
+        0.29036353161910106,
+        0.2981161642852367
+      ],
+      "ok": true,
+      "pilot_chi": 3.874457753732574,
+      "reason": null,
+      "secant_spread": 0.08573577640633145,
+      "secants": [
+        5.280165126715514,
+        4.998553097746492,
+        4.505587161772444
+      ]
+    },
+    {
+      "K": 1.1269920841574559,
+      "baseline": 0.33603449922770795,
+      "branch": "above",
+      "chi": 3.0511572238160922,
+      "eps": 0.12699208415745597,
+      "fit": {
+        "intercept": 0.33638011008154534,
+        "r2": 0.9987495671951313,
+        "slope": 3.0511572238160922,
+        "stderr": 0.07633987888376349
+      },
+      "h_ladder": [
+        0.0,
+        0.002850796047887631,
+        0.005701592095775262,
+        0.008552388143662893
+      ],
+      "half_window_drift": 0.00018069135895504296,
+      "obs": [
+        0.33603449922770795,
+        0.3454269987415947,
+        0.3541160731435135,
+        0.3621322309441974
+      ],
+      "ok": true,
+      "pilot_chi": 2.338528100460396,
+      "reason": null,
+      "secant_spread": 0.07969147846886604,
+      "secants": [
+        3.294693607017722,
+        3.047946698381732,
+        2.8119015411936075
+      ]
+    },
+    {
+      "K": 1.2015873679831797,
+      "baseline": 0.4098849050369049,
+      "branch": "above",
+      "chi": 1.737292679479539,
+      "eps": 0.20158736798317975,
+      "fit": {
+        "intercept": 0.4105402965007181,
+        "r2": 0.997779119584897,
+        "slope": 1.737292679479539,
+        "stderr": 0.05795666318640511
+      },
+      "h_ladder": [
+        0.0,
+        0.007036854019740511,
+        0.014073708039481022,
+        0.021110562059221533
+      ],
+      "half_window_drift": 8.966360943912788e-05,
+      "obs": [
+        0.4098849050369049,
+        0.4234428084643586,
+        0.4356017468651221,
+        0.4465821754868549
+      ],
+      "ok": true,
+      "pilot_chi": 0.9473930605871095,
+      "reason": null,
+      "secant_spread": 0.108357918277177,
+      "secants": [
+        1.9266995434919765,
+        1.727894079748418,
+        1.5604172817752624
+      ]
+    },
+    {
+      "K": 1.32,
+      "baseline": 0.49255489781690676,
+      "branch": "above",
+      "chi": 0.9594642057380136,
+      "eps": 0.32,
+      "fit": {
+        "intercept": 0.4936424430602177,
+        "r2": 0.9964996641617528,
+        "slope": 0.9594642057380136,
+        "stderr": 0.04020962829904818
+      },
+      "h_ladder": [
+        0.0,
+        0.016666666666666666,
+        0.03333333333333333,
+        0.05
+      ],
+      "half_window_drift": 9.663393943570853e-05,
+      "obs": [
+        0.49255489781690676,
+        0.5107811843664832,
+        0.5265918765601535,
+        0.5405882340711285
+      ],
+      "ok": true,
+      "pilot_chi": 0.2766007885919852,
+      "reason": null,
+      "secant_spread": 0.1383523176348913,
+      "secants": [
+        1.0935771929745886,
+        0.9486415316202157,
+        0.8397814506585032
+      ]
+    }
+  ],
+  "columns_below": [
+    {
+      "K": 0.98,
+      "baseline": 0.0023873683663680314,
+      "branch": "below",
+      "chi": null,
+      "eps": 0.02,
+      "fit": {
+        "intercept": 0.0017200928895273922,
+        "r2": 0.9818513084285121,
+        "slope": 44.94515908182727,
+        "stderr": 4.320835401360102
+      },
+      "h_ladder": [
+        0.0,
+        0.00016871275900389034,
+        0.0003374255180077807,
+        0.000506138277011671
+      ],
+      "half_window_drift": 0.006730783631789654,
+      "obs": [
+        0.0023873683663680314,
+        0.007614263613492554,
+        0.018261212181330498,
+        0.024114458152301507
+      ],
+      "ok": false,
+      "pilot_chi": 39.51489327794669,
+      "reason": "nonlinear-secants",
+      "secant_spread": 0.47009314262570645,
+      "secants": [
+        30.981031179769847,
+        63.106955459085555,
+        34.69355848087363
+      ]
+    },
+    {
+      "K": 0.968251978960636,
+      "baseline": 0.002352348048716638,
+      "branch": "below",
+      "chi": null,
+      "eps": 0.03174802103936399,
+      "fit": {
+        "intercept": 0.0022562113181275045,
+        "r2": 0.9850016623711086,
+        "slope": 24.167047461082507,
+        "stderr": 2.1086848524449913
+      },
+      "h_ladder": [
+        0.0,
+        0.00024148055575344305,
+        0.0004829611115068861,
+        0.0007244416672603292
+      ],
+      "half_window_drift": 0.00660459476666931,
+      "obs": [
+        0.002352348048716638,
+        0.007310435441486227,
+        0.015202841086930811,
+        0.019174453006308573
+      ],
+      "ok": false,
+      "pilot_chi": 27.607467797421666,
+      "reason": "nonlinear-secants",
+      "secant_spread": 0.40750619473742233,
+      "secants": [
+        20.532035704903315,
+        32.68340020512005,
+        16.44692222521164
+      ]
+    },
+    {
+      "K": 0.949603158004205,
+      "baseline": 0.0008483527282863321,
+      "branch": "below",
+      "chi": 19.996424474220696,
+      "eps": 0.05039684199579492,
+      "fit": {
+        "intercept": 0.0005135123532627218,
+        "r2": 0.998304620346883,
+        "slope": 19.996424474220696,
+        "stderr": 0.5826923174473108
+      },
+      "h_ladder": [
+        0.0,
+        0.00037320563734791277,
+        0.0007464112746958255,
+        0.0011196169120437384
+      ],
+      "half_window_drift": 0.001822411710128865,
+      "obs": [
+        0.0008483527282863321,
+        0.0076584054164281455,
+        0.015070318464184789,
+        0.023253642847637236
+      ],
+      "ok": true,
+      "pilot_chi": 17.863252854489474,
+      "reason": null,
+      "secant_spread": 0.0957221718434309,
+      "secants": [
+        18.247453968100945,
+        19.860131536134997,
+        21.92711889778803
+      ]
+    },
+    {
+      "K": 0.9199999999999999,
+      "baseline": 0.0013746261052120265,
+      "branch": "below",
+      "chi": null,
+      "eps": 0.08000000000000003,
+      "fit": {
+        "intercept": 0.00018015938953018854,
+        "r2": 0.977630446198647,
+        "slope": 12.206271003549515,
+        "stderr": 1.305597505629729
+      },
+      "h_ladder": [
+        0.0,
+        0.0005384596877091432,
+        0.0010769193754182865,
+        0.0016153790631274298
+      ],
+      "half_window_drift": 0.0026200516445443957,
+      "obs": [
+        0.0013746261052120265,
+        0.0049838562338900706,
+        0.01327970504442268,
+        0.020517959410582633
+      ],
+      "ok": false,
+      "pilot_chi": 12.380994935813584,
+      "reason": "nonlinear-secants",
+      "secant_spread": 0.434388451931908,
+      "secants": [
+        6.702878991802302,
+        15.406629316721908,
+        13.442518597733539
+      ]
+    },
+    {
+      "K": 0.873007915842544,
+      "baseline": 7.341315503691586e-05,
+      "branch": "below",
+      "chi": 7.7705011492238505,
+      "eps": 0.12699208415745597,
+      "fit": {
+        "intercept": 0.00015932744613983245,
+        "r2": 0.9995344017116155,
+        "slope": 7.7705011492238505,
+        "stderr": 0.11858802756813452
+      },
+      "h_ladder": [
+        0.0,
+        0.0011346988858405816,
+        0.0022693977716811632,
+        0.003404096657521745
+      ],
+      "half_window_drift": 0.0018303222062871077,
+      "obs": [
+        7.341315503691586e-05,
+        0.009252543763165122,
+        0.01749935367118706,
+        0.026715073173853805
+      ],
+      "ok": true,
+      "pilot_chi": 5.8752738280235635,
+      "reason": null,
+      "secant_spread": 0.07136305670923815,
+      "secants": [
+        8.089485873891851,
+        7.267839962593006,
+        8.121731340063638
+      ]
+    },
+    {
+      "K": 0.7984126320168202,
+      "baseline": -0.0004591850405153741,
+      "branch": "below",
+      "chi": 5.015195117852054,
+      "eps": 0.20158736798317975,
+      "fit": {
+        "intercept": -0.00025509400701790273,
+        "r2": 0.9995888639658063,
+        "slope": 5.015195117852054,
+        "stderr": 0.07192086512635225
+      },
+      "h_ladder": [
+        0.0,
+        0.001640968659259515,
+        0.00328193731851903,
+        0.004922905977778546
+      ],
+      "half_window_drift": 0.0020263137153370483,
+      "obs": [
+        -0.0004591850405153741,
+        0.008255398989817815,
+        0.016255305133669275,
+        0.024306772939755972
+      ],
+      "ok": true,
+      "pilot_chi": 4.062641068157262,
+      "reason": null,
+      "secant_spread": 0.05563257887402462,
+      "secants": [
+        5.310634046030858,
+        4.875112086212181,
+        4.906533565193079
+      ]
+    },
+    {
+      "K": 0.6799999999999999,
+      "baseline": -0.0006283360960449913,
+      "branch": "below",
+      "chi": 3.2794908318925065,
+      "eps": 0.32,
+      "fit": {
+        "intercept": -0.000373082427902815,
+        "r2": 0.9982801689829903,
+        "slope": 3.2794908318925065,
+        "stderr": 0.09625162933950153
+      },
+      "h_ladder": [
+        0.0,
+        0.001542365684275282,
+        0.003084731368550564,
+        0.004627097052825846
+      ],
+      "half_window_drift": 0.0006807458992200239,
+      "obs": [
+        -0.0006283360960449913,
+        0.005048552935658267,
+        0.009782104333427154,
+        0.01465439384138671
+      ],
+      "ok": true,
+      "pilot_chi": 4.3223644915305295,
+      "reason": null,
+      "secant_spread": 0.11437335900288903,
+      "secants": [
+        3.6806375359489945,
+        3.069020172082641,
+        3.158971674249171
+      ]
+    }
+  ],
+  "dt": 0.01,
+  "eps_grid": [
+    0.02,
+    0.03174802103936399,
+    0.05039684199579492,
+    0.08000000000000003,
+    0.12699208415745597,
+    0.20158736798317975,
+    0.32
+  ],
+  "experiment": "K03-daido-vs-hong",
+  "fit_above": {
+    "err": 0.0247378479035681,
+    "gamma": 1.0846080681747186,
+    "n_columns": 7,
+    "r2": 0.9974057010544137,
+    "reason": null
+  },
+  "fit_below": {
+    "err": 0.018361504428256802,
+    "gamma": 0.9805636556342981,
+    "n_columns": 4,
+    "r2": 0.999299205835158,
+    "reason": null
+  },
+  "gamma_width": 0.5,
+  "generated_at": "2026-12-10T09:14:27.199461+00:00",
+  "headline": "linear-response exponents: γ = 1.085±0.025 (supercritical, 7 columns) · γ' = 0.981±0.018 (subcritical, 4 columns) — Daido predicts (0.25, 1), Hong (0.25, 0.25)",
+  "instrument_observable": {
+    "above": "field response: chi = d<r>/dh",
+    "below": "field response: chi_prime = d<cos theta>/dh"
+  },
+  "k_c": 1.0,
+  "milestone": "K03",
+  "n": 2000,
+  "pilot": {
+    "chi": [
+      39.51489327794669,
+      27.607467797421666,
+      17.863252854489474,
+      12.380994935813584,
+      5.8752738280235635,
+      4.062641068157262,
+      4.3223644915305295,
+      17.218736843745475,
+      11.746033915122217,
+      6.374389319545454,
+      3.874457753732574,
+      2.338528100460396,
+      0.9473930605871095,
+      0.2766007885919852
+    ],
+    "field": 0.002,
+    "h_max": [
+      0.000506138277011671,
+      0.0007244416672603292,
+      0.0011196169120437384,
+      0.0016153790631274298,
+      0.003404096657521745,
+      0.004922905977778546,
+      0.004627097052825846,
+      0.0011615253883890321,
+      0.0017027023882717864,
+      0.003137555457849908,
+      0.005162012666348576,
+      0.008552388143662893,
+      0.021110562059221533,
+      0.05
+    ]
+  },
+  "provenance": {
+    "dependencies": {
+      "matplotlib": "3.11.1",
+      "numpy": "2.5.1",
+      "torch": "2.10.0.dev20251031+rocm6.4"
+    },
+    "platform": "linux-x86_64",
+    "python": "3.14.4",
+    "source_clean": true,
+    "source_commit": "716b967ce17bb18a42987c06ed9369d99f6a7b09",
+    "source_diff_sha256": null,
+    "source_tree_sha256": "e6952791bd7222be6c85c0e373d60a6d77d390a8489f669c4e0104445f763601"
+  },
+  "public_receipt": {
+    "claim_boundary": "Saved measurements can be regraded; this receipt is not a simulation rerun.",
+    "omitted": [],
+    "planned": {
+      "chosen": "K03",
+      "planner": "v5",
+      "reason": "planner v5: K03 verified-canary (score 0.01) beats K02 verified-canary (0.01)",
+      "scoreboard": [
+        {
+          "cls": "verified-canary",
+          "mid": "K03",
+          "score": 0.0118
+        },
+        {
+          "cls": "verified-canary",
+          "mid": "K02",
+          "score": 0.0107
+        },
+        {
+          "cls": "verified-canary",
+          "mid": "M14",
+          "score": 0.0093
+        }
+      ]
+    },
+    "scheduler": {
+      "device": "cuda",
+      "device_applied": false,
+      "seed": 1379,
+      "seed_applied": true
+    },
+    "schema": "windowsill.measurement-receipt.v1",
+    "source_report_sha256": "7f070ebeaaef54d798ec377f6578291974dd21fc00a8ff31dad423c6ef1dce3e"
+  },
+  "references": {
+    "daido": {
+      "claim": "the fluctuation exponent is ASYMMETRIC across K_c: 1/4 approaching from above, 1 from below. NOTE these are the chi-unit RESTATEMENTS. Daido writes his exponents on sigma = sqrt(N*Var_t(r)) and labels both sides gamma_prime; the downstream literature squares him without saying so, which is a factor-of-two trap in the same family as the fluctuation/response one below",
+      "distribution": "Lorentzian",
+      "frequency_class": "regular (deterministic-quantile)",
+      "gamma": 0.25,
+      "gamma_prime": 1.0,
+      "name": "daido",
+      "observable": "fluctuation: chi = N*Var_t(r)",
+      "resolvable_at": {
+        "gamma": 0.1,
+        "gamma_prime": 0.1
+      },
+      "source": "Daido, Prog. Theor. Phys. 81, 727 (1989); J. Stat. Phys. 60, 753 (1990)",
+      "verified_from": ""
+    },
+    "hong": {
+      "claim": "the fluctuation exponent is SYMMETRIC across K_c at 1/4 for the regular (deterministic) frequency class. NOTE the distribution: their regular-class numbers are measured on a GAUSSIAN g(omega), and this engine runs a Lorentzian — Daido's. There is no published Hong gamma_prime on the distribution this bench uses, so even on the right observable this half of the pair is an extrapolation",
+      "distribution": "Gaussian",
+      "frequency_class": "regular (deterministic)",
+      "gamma": 0.25,
+      "gamma_prime": 0.25,
+      "name": "hong",
+      "observable": "fluctuation: chi = N*Var_t(r)",
+      "resolvable_at": {
+        "gamma": 0.1,
+        "gamma_prime": 0.1
+      },
+      "source": "Hong, Chaté, Tang & Park, PRE 92, 022122 (2015) §IV",
+      "verified_from": ""
+    }
+  },
+  "report_schema_version": 1,
+  "reproduction": {
+    "regrade": "python -m lab.cli verify K03",
+    "rerun": "python -m lab.cli k03"
+  },
+  "seed": 1379,
+  "status": "pass",
+  "surviving_columns": {
+    "above": 7,
+    "below": 4
+  },
+  "t_burn": 1000.0,
+  "t_measure": 2000.0,
+  "verdict": {
+    "nearest": "daido",
+    "note": "nearest by combined sigma-distance; adjudication is for the reader — the check gates only measurement validity",
+    "sigma_daido": 33.75470510628524,
+    "sigma_hong": 52.16634674203387
+  },
+  "wall_seconds": 4450.63102388382
+}
