@@ -529,23 +529,23 @@
     }
   ],
   "total": 41,
-  "last_run": "2026-12-10T09:14:27.199461+00:00",
-  "runs": 120,
-  "temp_c": 87.1,
+  "last_run": "2026-12-11T09:07:59.176324+00:00",
+  "runs": 121,
+  "temp_c": 82.2,
   "latest_report": {
-    "date": "2026-12-10",
-    "milestone": "K03",
+    "date": "2026-12-11",
+    "milestone": "K02",
     "verdict": "verified",
-    "headline": "linear-response exponents: \u03b3 = 1.085\u00b10.025 (supercritical, 7 columns) \u00b7 \u03b3' = 0.981\u00b10.018 (subcritical, 4 columns) \u2014 Daido predicts (0.25, 1), Hong (0.25, 0.25)",
+    "headline": "Coherence at the exact K_c decays as r ~ N^\u22120.393\u00b10.017 over N=250\u21924000, against the published \u03b2/\u03bd\u0304_c = 0.39(2) for this exact regular-Lorentzian configuration (Hong et al. 2015 Eq. 4.3) \u2014 so no N-independent \u03c7(r) peak can exist, and Run 01's pinned a\u00b7r\u00b2(1\u2212r)\u00b3 scores R\u00b2 \u2264 -1.56, worse than a flat line, at every N \u00b7 4063s",
     "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/latest.html",
-    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-10-0414-k03.json",
+    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-11-0407-k02.json",
     "machine": "linux-rocm",
-    "at": "2026-12-10T09:14:27.199461+00:00"
+    "at": "2026-12-11T09:07:59.176324+00:00"
   },
   "archive_url": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html",
-  "updated": "2026-12-10T09:14:40.883939+00:00",
+  "updated": "2026-12-11T09:08:11.089022+00:00",
   "provenance": {
-    "code_sha": "716b967",
+    "code_sha": "5e723da",
     "env": "python 3.14.4 \u00b7 linux",
     "deps": {
       "torch": "2.10.0.dev20251031+rocm6.4",
@@ -554,6 +554,16 @@
     }
   },
   "reports": [
+    {
+      "date": "2026-12-11",
+      "milestone": "K02",
+      "verdict": "verified",
+      "headline": "Coherence at the exact K_c decays as r ~ N^\u22120.393\u00b10.017 over N=250\u21924000, against the published \u03b2/\u03bd\u0304_c = 0.39(2) for this exact regular-Lorentzian configuration (Hong et al. 2015 Eq. 4.3) \u2014 so no N-independent \u03c7(r) peak can exist, and Run 01's pinned a\u00b7r\u00b2(1\u2212r)\u00b3 scores R\u00b2 \u2264 -1.56, worse than a flat line, at every N \u00b7 4063s",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-12-11-0407-k02",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-11-0407-k02.json",
+      "machine": "linux-rocm",
+      "at": "2026-12-11T09:07:59.176324+00:00"
+    },
     {
       "date": "2026-12-10",
       "milestone": "K03",
@@ -3261,11 +3271,11 @@
     }
   ],
   "turns": {
-    "count": 368,
+    "count": 369,
     "today": 1,
     "last_by_machine": {
       "windows-cuda": "2026-09-09T16:32:20.064436+00:00",
-      "linux-rocm": "2026-12-10T09:14:27.199461+00:00"
+      "linux-rocm": "2026-12-11T09:07:59.176324+00:00"
     },
     "expected_interval_h": 6
   },
@@ -3282,11 +3292,11 @@
     },
     "linux-rocm": {
       "status": "fail",
-      "detail": "2746 passed, 3 failed, 2 skipped; the GPU-gated tests ran",
-      "at": "2026-12-10T02:14:41.682058+00:00",
+      "detail": "2747 passed, 4 failed, 2 skipped; the GPU-gated tests ran",
+      "at": "2026-12-11T02:14:36.481815+00:00",
       "machine": "linux-rocm",
-      "passed": 2746,
-      "failed": 3,
+      "passed": 2747,
+      "failed": 4,
       "skipped": 2,
       "gpu_tests_ran": true
     }
@@ -3361,7 +3371,7 @@
     "why_now": "Every unknown in the catalogue has been priced and none attempted. Pricing is the half this box is good at and the half that cannot produce a result.",
     "set_on": "2026-08-24",
     "deadline": "2026-09-24",
-    "days_remaining": -77,
+    "days_remaining": -78,
     "state": "MET",
     "conditions": {
       "every_track_charted": true,
