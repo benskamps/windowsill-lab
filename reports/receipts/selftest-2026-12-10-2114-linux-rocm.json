@@ -1,0 +1,32 @@
+{
+  "schema": "windowsill.selftest-receipt.v1",
+  "generated_at": "2026-12-11T02:14:36.481815+00:00",
+  "provenance": {
+    "python": "3.14.4",
+    "platform": "linux-x86_64",
+    "dependencies": {
+      "torch": "2.10.0.dev20251031+rocm6.4",
+      "numpy": "2.5.1"
+    }
+  },
+  "selftest": {
+    "passed": 2747,
+    "failed": 4,
+    "skipped": 2,
+    "errors": 0,
+    "gpu_skipped": 0,
+    "total": 2753,
+    "gpu_modules_seen": [
+      "tests.test_ising",
+      "tests.test_ising_hex"
+    ],
+    "gpu_tests_ran": true,
+    "status": "fail",
+    "detail": "2747 passed, 4 failed, 2 skipped; the GPU-gated tests ran",
+    "schema": 1,
+    "at": "2026-12-11T02:14:36.481815+00:00",
+    "utc_date": "2026-12-11",
+    "machine": "linux-rocm",
+    "duration_s": 855.2
+  }
+}
