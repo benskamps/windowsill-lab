@@ -529,23 +529,23 @@
     }
   ],
   "total": 41,
-  "last_run": "2026-12-11T09:07:59.176324+00:00",
-  "runs": 121,
-  "temp_c": 82.2,
+  "last_run": "2026-12-12T08:02:24.802160+00:00",
+  "runs": 122,
+  "temp_c": 81.9,
   "latest_report": {
-    "date": "2026-12-11",
-    "milestone": "K02",
+    "date": "2026-12-12",
+    "milestone": "M14",
     "verdict": "verified",
-    "headline": "Coherence at the exact K_c decays as r ~ N^\u22120.393\u00b10.017 over N=250\u21924000, against the published \u03b2/\u03bd\u0304_c = 0.39(2) for this exact regular-Lorentzian configuration (Hong et al. 2015 Eq. 4.3) \u2014 so no N-independent \u03c7(r) peak can exist, and Run 01's pinned a\u00b7r\u00b2(1\u2212r)\u00b3 scores R\u00b2 \u2264 -1.56, worse than a flat line, at every N \u00b7 4063s",
+    "headline": "2D random-bond Ising (\u00b1J, 64 disorder realizations) on the Nishimori line: measured disorder-averaged energy matches the exact \u22122\u00b7tanh(1/T) across p\u2208[0.04,0.16] to within \u0394=0.021 (L=24) \u2014 exact Nishimori-line energy reproduced. Ferro order collapses near p\u22480.124, bracketing the multicritical Nishimori point p_c\u22480.1094, T_c\u22480.9528 (precise pinning deferred \u2014 a hero run) \u00b7 128s",
     "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/latest.html",
-    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-11-0407-k02.json",
+    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-12-0302-m14.json",
     "machine": "linux-rocm",
-    "at": "2026-12-11T09:07:59.176324+00:00"
+    "at": "2026-12-12T08:02:24.802160+00:00"
   },
   "archive_url": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html",
-  "updated": "2026-12-11T09:08:11.089022+00:00",
+  "updated": "2026-12-12T08:02:38.873901+00:00",
   "provenance": {
-    "code_sha": "5e723da",
+    "code_sha": "7bed3fc",
     "env": "python 3.14.4 \u00b7 linux",
     "deps": {
       "torch": "2.10.0.dev20251031+rocm6.4",
@@ -554,6 +554,16 @@
     }
   },
   "reports": [
+    {
+      "date": "2026-12-12",
+      "milestone": "M14",
+      "verdict": "verified",
+      "headline": "2D random-bond Ising (\u00b1J, 64 disorder realizations) on the Nishimori line: measured disorder-averaged energy matches the exact \u22122\u00b7tanh(1/T) across p\u2208[0.04,0.16] to within \u0394=0.021 (L=24) \u2014 exact Nishimori-line energy reproduced. Ferro order collapses near p\u22480.124, bracketing the multicritical Nishimori point p_c\u22480.1094, T_c\u22480.9528 (precise pinning deferred \u2014 a hero run) \u00b7 128s",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-12-12-0302-m14",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-12-0302-m14.json",
+      "machine": "linux-rocm",
+      "at": "2026-12-12T08:02:24.802160+00:00"
+    },
     {
       "date": "2026-12-11",
       "milestone": "K02",
@@ -3271,11 +3281,11 @@
     }
   ],
   "turns": {
-    "count": 369,
+    "count": 370,
     "today": 1,
     "last_by_machine": {
       "windows-cuda": "2026-09-09T16:32:20.064436+00:00",
-      "linux-rocm": "2026-12-11T09:07:59.176324+00:00"
+      "linux-rocm": "2026-12-12T08:02:24.802160+00:00"
     },
     "expected_interval_h": 6
   },
@@ -3292,10 +3302,10 @@
     },
     "linux-rocm": {
       "status": "fail",
-      "detail": "2747 passed, 4 failed, 2 skipped; the GPU-gated tests ran",
-      "at": "2026-12-11T02:14:36.481815+00:00",
+      "detail": "2749 passed, 4 failed, 2 skipped; the GPU-gated tests ran",
+      "at": "2026-12-12T02:14:21.548592+00:00",
       "machine": "linux-rocm",
-      "passed": 2747,
+      "passed": 2749,
       "failed": 4,
       "skipped": 2,
       "gpu_tests_ran": true
@@ -3371,7 +3381,7 @@
     "why_now": "Every unknown in the catalogue has been priced and none attempted. Pricing is the half this box is good at and the half that cannot produce a result.",
     "set_on": "2026-08-24",
     "deadline": "2026-09-24",
-    "days_remaining": -78,
+    "days_remaining": -79,
     "state": "MET",
     "conditions": {
       "every_track_charted": true,
