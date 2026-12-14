@@ -529,23 +529,23 @@
     }
   ],
   "total": 41,
-  "last_run": "2026-12-12T08:02:24.802160+00:00",
-  "runs": 122,
-  "temp_c": 81.9,
+  "last_run": "2026-12-14T08:36:21.720507+00:00",
+  "runs": 123,
+  "temp_c": 90.5,
   "latest_report": {
-    "date": "2026-12-12",
-    "milestone": "M14",
+    "date": "2026-12-14",
+    "milestone": "M02",
     "verdict": "verified",
-    "headline": "2D random-bond Ising (\u00b1J, 64 disorder realizations) on the Nishimori line: measured disorder-averaged energy matches the exact \u22122\u00b7tanh(1/T) across p\u2208[0.04,0.16] to within \u0394=0.021 (L=24) \u2014 exact Nishimori-line energy reproduced. Ferro order collapses near p\u22480.124, bracketing the multicritical Nishimori point p_c\u22480.1094, T_c\u22480.9528 (precise pinning deferred \u2014 a hero run) \u00b7 128s",
+    "headline": "finite-size scaling: \u03c7_max \u221d L^1.735 (2D Ising \u03b3/\u03bd = 7/4 = 1.75) \u00b7 16561s on GPU",
     "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/latest.html",
-    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-12-0302-m14.json",
+    "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-14-0336-m02.json",
     "machine": "linux-rocm",
-    "at": "2026-12-12T08:02:24.802160+00:00"
+    "at": "2026-12-14T08:36:21.720507+00:00"
   },
   "archive_url": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html",
-  "updated": "2026-12-12T08:02:38.873901+00:00",
+  "updated": "2026-12-14T08:36:33.577620+00:00",
   "provenance": {
-    "code_sha": "7bed3fc",
+    "code_sha": "8fe466c",
     "env": "python 3.14.4 \u00b7 linux",
     "deps": {
       "torch": "2.10.0.dev20251031+rocm6.4",
@@ -554,6 +554,16 @@
     }
   },
   "reports": [
+    {
+      "date": "2026-12-14",
+      "milestone": "M02",
+      "verdict": "verified",
+      "headline": "finite-size scaling: \u03c7_max \u221d L^1.735 (2D Ising \u03b3/\u03bd = 7/4 = 1.75) \u00b7 16561s on GPU",
+      "href": "https://htmlpreview.github.io/?https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/index.html#run-2026-12-14-0336-m02",
+      "receipt_url": "https://raw.githubusercontent.com/benskamps/windowsill-lab/main/reports/receipts/run-2026-12-14-0336-m02.json",
+      "machine": "linux-rocm",
+      "at": "2026-12-14T08:36:21.720507+00:00"
+    },
     {
       "date": "2026-12-12",
       "milestone": "M14",
@@ -3281,11 +3291,11 @@
     }
   ],
   "turns": {
-    "count": 370,
+    "count": 371,
     "today": 1,
     "last_by_machine": {
       "windows-cuda": "2026-09-09T16:32:20.064436+00:00",
-      "linux-rocm": "2026-12-12T08:02:24.802160+00:00"
+      "linux-rocm": "2026-12-14T08:36:21.720507+00:00"
     },
     "expected_interval_h": 6
   },
@@ -3303,7 +3313,7 @@
     "linux-rocm": {
       "status": "fail",
       "detail": "2749 passed, 4 failed, 2 skipped; the GPU-gated tests ran",
-      "at": "2026-12-12T02:14:21.548592+00:00",
+      "at": "2026-12-13T02:14:21.154500+00:00",
       "machine": "linux-rocm",
       "passed": 2749,
       "failed": 4,
@@ -3381,7 +3391,7 @@
     "why_now": "Every unknown in the catalogue has been priced and none attempted. Pricing is the half this box is good at and the half that cannot produce a result.",
     "set_on": "2026-08-24",
     "deadline": "2026-09-24",
-    "days_remaining": -79,
+    "days_remaining": -81,
     "state": "MET",
     "conditions": {
       "every_track_charted": true,
