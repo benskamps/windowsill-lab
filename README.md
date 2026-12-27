@@ -99,7 +99,7 @@ founding box is currently **disabled**; re-enabling it requires re-running
 `lab setup` first, because the installed script is generated (gitignored) and
 predates the current templates — a stale install stages the wrong file set. A
 scheduled watchdog ([`.github/workflows/freshness.yml`](.github/workflows/freshness.yml))
-files an issue when the committed feed stops advancing.
+files an issue when the lab stops looking for work or the feed misses a run.
 
 The report lives at `~/.lab/YYYY-MM-DD.html` (one per day) with a
 `~/.lab/latest.html` pointer for convenience. Raw measurements are also

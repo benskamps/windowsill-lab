@@ -71,10 +71,12 @@ gh workflow run ci.yml --ref <branch>
 ## The feed-freshness watchdog
 
 `freshness.yml` is the outside check that the campaign scheduler is alive. It
-runs every 6 h against a 13 h staleness threshold, so a dead campaign pages
-within about 19 h at worst. Every 12 h would page within about 25 h, still
-inside the 29 h outage it was built for. Nothing in the file says 6 h is more
-than it needs, so the cadence is unchanged; that is Ben's call.
+runs every 6 h and calls `python -m lab.freshness`, which holds the thresholds.
+A resting lab is healthy: the clock's daily commit carries `reports/clock.json`,
+which says when the campaign step last ran or rested. A lab that has done
+neither for 30 h pages within about 36 h at worst (it was 19 h when only an
+experiment counted as life, and that version also paged for two weeks at a lab
+that was resting). A run missing from the feed pages at the next check.
 
 ## Self-hosted runners
 

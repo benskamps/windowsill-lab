@@ -4126,6 +4126,9 @@ def check_k03(report: dict) -> tuple[bool | None, str]:
     n = int(report.get("n", 0))
     if n <= 0:
         return False, "report carries no population size"
+    width = report.get("gamma_width")
+    if width is None:
+        return False, "report carries no gamma_width — the exact r has no width to use"
     floor = k03_mod.BASELINE_FLOOR_SCALE / math.sqrt(n)
 
     surviving = {"below": [], "above": []}
@@ -4137,7 +4140,8 @@ def check_k03(report: dict) -> tuple[bool | None, str]:
                 return False, (f"{branch} ε={col['eps']:g}: recorded gate "
                                f"verdict {col.get('ok')} does not reproduce")
             if re_col["ok"]:
-                if abs(re_col["chi"] - col.get("chi", np.nan)) > 1e-9 * max(
+                # `not <=`, so a missing or NaN χ fails instead of comparing false.
+                if not abs(re_col["chi"] - col.get("chi", np.nan)) <= 1e-9 * max(
                         1.0, abs(re_col["chi"])):
                     return False, (f"{branch} ε={col['eps']:g}: recorded χ "
                                    "does not reproduce from the ladder")
@@ -4149,8 +4153,7 @@ def check_k03(report: dict) -> tuple[bool | None, str]:
                                "finite-N floor — the incoherent state is not "
                                "incoherent")
             if branch == "above":
-                exact = float(mean_field_r(col["K"],
-                                           report.get("gamma_width", 0.5)))
+                exact = float(mean_field_r(col["K"], width))
                 if abs(baseline - exact) > k03_mod.BASELINE_R_TOL:
                     return False, (f"above ε={col['eps']:g}: h=0 coherence "
                                    f"{baseline:.4f} vs exact spontaneous "

@@ -1452,7 +1452,7 @@
         <h1 class="label" id="hero-title"><span class="sky" id="sky">☀</span>windowsill</h1>
         <div class="phase-mood"><span id="phase">day</span> · <span id="season">spring</span> · feels <span class="mood" id="mood">—</span></div>
       </div>
-      <p class="hero-what">A home lab runs small science on a <span class="iv-word">six</span>-hour schedule: <em>physics</em>, <em>astronomy</em> and <em>mathematics</em>, one checked experiment at a time.</p>
+      <p class="hero-what">A home lab looks for new small science to run every <span class="iv-word">six</span> hours: <em>physics</em>, <em>astronomy</em> and <em>mathematics</em>, one checked experiment at a time.</p>
       <!-- The ambition. One line, verbatim, and still the largest sentence in
            the text column. It is a stated goal rather than a claimed result,
            which is why it is allowed to lead. -->
@@ -1634,14 +1634,16 @@
          turns.last_by_machine using the same eight-declared-intervals test
          quietMachineClause() already applies — a single skipped turn never
          fires it. The static text is the fallback, dated to what it says.
-         It claims the SCHEDULE ("a turn scheduled every N hours", N from the
-         feed; 6 since 2026-12-01, was 3), never a
-         delivered rate: the old 3 h between turns was 8 a day, and the feed has
+         It claims how often the lab LOOKS for work (N from the feed; 6 since
+         2026-12-01, was 3), never how often it runs: since 2026-12-01 a lab with
+         nothing new to measure rests, and "a turn scheduled every N hours" went
+         on promising four a day through a month that delivered one. It was the
+         same mistake at 3 h: that was 8 turns a day, and the feed has
          carried about 4 a day since windows-cuda went quiet — 8 was last
          delivered on 2026-08-13, with both boxes running. The schedule is the
          lab's declared turns.expected_interval_h; the shortfall is exactly what
          #sowhat-boxes names in the next breath. -->
-    <p class="sowhat-machines" id="sowhat-machines">The lab has two computers on one experiment ladder, <b>a turn scheduled every <span class="iv-word">six</span> hours</b> — <span id="sowhat-turns">357 turns</span> so far. <span id="sowhat-boxes">One is running: linux-rocm took the last turn. windows-cuda has been quiet since 9 Sep.</span></p>
+    <p class="sowhat-machines" id="sowhat-machines">The lab has two computers on one experiment ladder. <b>It looks for new work every <span class="iv-word">six</span> hours</b> and rests when there is none — <span id="sowhat-turns">371 turns</span> so far. <span id="sowhat-boxes">Neither has taken a turn lately. linux-rocm has been quiet since 14 Dec. windows-cuda has been quiet since 9 Sep.</span></p>
     <p class="sowhat-who">AI agents wrote this instrument and keep it running; a human signs every promotion, and the receipt names who read the evidence — an agent cannot decide that a result is true.</p>
     <p class="sowhat-now" id="sowhat-now" hidden></p>
 
@@ -2121,9 +2123,9 @@
     <details class="explainer about" id="about">
       <summary><h2 class="ex-h">About this lab</h2><span class="about-hint">what you are looking at, and why do this</span></summary>
       <p>A small garden on a windowsill, wired to real work. Whichever of the lab&rsquo;s machines has the turn simulates
-      physics, checks arithmetic, reads public telescope archives, or listens through hardware sensors, on a <span class="iv-word">six</span>-hour
-      schedule &mdash; <span id="ex-turns">357</span> turns in &mdash; then writes up what it found, and the matching
-      plant grows from the result.</p>
+      physics, checks arithmetic, reads public telescope archives, or listens through hardware sensors &mdash; <span id="ex-turns">371</span>
+      turns in &mdash; then writes up what it found, and the matching plant grows from the result. The lab looks for
+      new work every <span class="iv-word">six</span> hours, and rests when there is none.</p>
       <p>Every layer underneath was written by <b>AI agents</b>: the GPU physics, the checker that independently
       re-derives each result, the scheduler, the report format, the published feed, the tests &mdash; and this page.
       Agents also design the experiments and draft the write-ups. One person set the direction and holds the gate: a
@@ -6986,9 +6988,11 @@
             : ' has not taken a turn yet'));
         } else live.push(n);
       });
+      // With both quiet the feed cannot tell a resting lab from a stopped one, so
+      // the sentence says what it knows: no turn lately, and since when.
       // Say how many are running NOW before naming the quiet one, so a box that
       // has been dark for months is never read as a blip beside a two-box claim.
-      var running = live.length === 0 ? 'Neither is running'
+      var running = live.length === 0 ? 'Neither has taken a turn lately'
         : (live.length === 1 ? 'One is running' : live.length + ' are running');
       boxEl.textContent = quiet.length
         ? running + (live.length ? ': ' + live.join(' and ') + ' took the last turn. ' : '. ')

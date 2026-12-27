@@ -203,6 +203,10 @@ def _working_bash():
     return None
 
 
+#: Seconds any one git or shell step may take. On 2026-12-26 one hung when the box
+#: ran out of process slots, and the nightly selftest lost its whole hour to it.
+STEP_TIMEOUT_S = 120
+
 BASH = _working_bash()
 PWSH = shutil.which("pwsh")
 
@@ -211,7 +215,7 @@ def _git(cwd, *args):
     return subprocess.run(
         ["git", "-c", "user.email=t@t", "-c", "user.name=t",
          "-c", "commit.gpgsign=false", *args],
-        cwd=str(cwd), capture_output=True, text=True)
+        cwd=str(cwd), capture_output=True, timeout=STEP_TIMEOUT_S, text=True)
 
 
 def _diverged_clone(tmp_path):
@@ -219,9 +223,9 @@ def _diverged_clone(tmp_path):
     the exact shape of two boxes regenerating pot.json in the same window."""
     origin, win, loam = (tmp_path / n for n in ("origin.git", "win", "loam"))
     subprocess.run(["git", "init", "--bare", "-b", "main", str(origin)],
-                   capture_output=True, check=True)
+                   capture_output=True, timeout=STEP_TIMEOUT_S, check=True)
     subprocess.run(["git", "clone", str(origin), str(win)],
-                   capture_output=True, check=True)
+                   capture_output=True, timeout=STEP_TIMEOUT_S, check=True)
     # Cloning an EMPTY repo leaves the local branch at whatever the client's
     # init.defaultBranch says (master on plenty of boxes), so name it here
     # rather than assume — otherwise the push below dies on "src refspec main
@@ -233,7 +237,7 @@ def _diverged_clone(tmp_path):
     _git(win, "push", "-u", "origin", "main")
 
     subprocess.run(["git", "clone", str(origin), str(loam)],
-                   capture_output=True, check=True)
+                   capture_output=True, timeout=STEP_TIMEOUT_S, check=True)
     (loam / "pot.json").write_text("loam turn\n", encoding="utf-8")
     _git(loam, "add", "-A")
     _git(loam, "commit", "-m", "loam nightly")
@@ -265,7 +269,7 @@ def test_unwedge_sh_aborts_a_real_conflicted_rebase(tmp_path):
     script.write_text(
         setup.UNWEDGE_SH + '\nsync_main; echo "RC=$?"\n', encoding="utf-8")
     out = subprocess.run([BASH, str(script)], cwd=str(win),
-                         capture_output=True, text=True)
+                         capture_output=True, timeout=STEP_TIMEOUT_S, text=True)
     assert "RC=2" in out.stdout, out.stdout + out.stderr
     assert "rebase --abort" in out.stdout          # it says what it did
     _assert_clone_is_clean(win)
@@ -281,7 +285,7 @@ def test_unwedge_sh_reports_a_clean_pull_as_success(tmp_path):
     script.write_text(
         setup.UNWEDGE_SH + '\nsync_main; echo "RC=$?"\n', encoding="utf-8")
     out = subprocess.run([BASH, str(script)], cwd=str(win),
-                         capture_output=True, text=True)
+                         capture_output=True, timeout=STEP_TIMEOUT_S, text=True)
     assert "RC=0" in out.stdout, out.stdout + out.stderr
     assert "abort" not in out.stdout
     assert (win / "pot.json").read_text(encoding="utf-8") == "loam turn\n"
@@ -306,7 +310,7 @@ def test_unwedge_ps1_aborts_a_real_conflicted_rebase(tmp_path):
         encoding="utf-8")
     out = subprocess.run(
         [PWSH, "-NoProfile", "-NonInteractive", "-File", str(script)],
-        cwd=str(win), capture_output=True, text=True)
+        cwd=str(win), capture_output=True, timeout=STEP_TIMEOUT_S, text=True)
     assert "RC=2" in out.stdout, out.stdout + out.stderr
     assert "rebase --abort" in log.read_text(encoding="utf-8")
     _assert_clone_is_clean(win)
@@ -351,7 +355,7 @@ def test_nightly_templates_give_up_loudly_but_clean_on_a_second_conflict():
 def test_generated_nightly_sh_parses(tmp_path):
     script = tmp_path / "nightly.sh"
     script.write_text(setup.nightly_script(), encoding="utf-8", newline="\n")
-    out = subprocess.run([BASH, "-n", str(script)], capture_output=True, text=True)
+    out = subprocess.run([BASH, "-n", str(script)], capture_output=True, timeout=STEP_TIMEOUT_S, text=True)
     assert out.returncode == 0, out.stderr
 
 
@@ -367,7 +371,7 @@ def test_generated_nightly_ps1_parses(tmp_path):
         "if ($errs) { $errs | ForEach-Object { Write-Output $_.Message }; exit 1 }\n",
         encoding="utf-8")
     out = subprocess.run([PWSH, "-NoProfile", "-NonInteractive", "-File", str(checker)],
-                         capture_output=True, text=True)
+                         capture_output=True, timeout=STEP_TIMEOUT_S, text=True)
     assert out.returncode == 0, out.stdout + out.stderr
 
 

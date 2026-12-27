@@ -52,6 +52,16 @@ def _no_camera(monkeypatch):
     monkeypatch.delenv("LAB_I01_CAMERA", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _no_box_lane(monkeypatch, tmp_path_factory):
+    """No test here may read this box's own hunt files. From 2026-12-05, when
+    linux-rocm used up both its sectors, the real ``~/.lab/hunt-exhausted``
+    answered for the "no lane assigned" tests, and they failed on that box only."""
+    from lab import labhome
+    monkeypatch.setattr(labhome, "LAB_HOME", tmp_path_factory.mktemp("lab-home"))
+    monkeypatch.delenv("WINDOWSILL_HUNT_SECTORS", raising=False)
+
+
 def _verified_estate():
     """Every rotation member verified — the lab's real steady state."""
     return {mid: "verified" for mid in curriculum.ROTATION}
