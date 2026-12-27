@@ -245,7 +245,15 @@ def test_parse_junit_counts_each_outcome():
     counts = selftest.parse_junit(_junit(PASS_CASE * 3 + FAIL_CASE + GPU_SKIP + OTHER_SKIP))
     assert counts == {"passed": 3, "failed": 1, "skipped": 2, "errors": 0,
                       "gpu_skipped": 1, "total": 6,
-                      "gpu_modules_seen": ["tests.test_ising"]}
+                      "gpu_modules_seen": ["tests.test_ising"],
+                      "failed_tests": ["tests.test_x::test_b"]}
+
+
+def test_a_red_receipt_names_its_failures_without_dropping_the_count():
+    counts = selftest.parse_junit(_junit(FAIL_CASE * 25))
+    assert counts["failed"] == 25
+    assert len(counts["failed_tests"]) == selftest.MAX_NAMED_FAILURES
+    assert "failed_tests" not in selftest.parse_junit(_junit(PASS_CASE))
 
 
 def test_parse_junit_accepts_a_bare_testsuite_root():

@@ -74,6 +74,9 @@ PLAN_DECISIONS = DECISIONS + ("unknown",)
 JOBS = ("campaign", "selftest", "hunt")
 #: Paths the campaign owns (campaign.sh stages exactly these).
 CAMPAIGN_PATHS = ("pot.json", "physics-latest.json", "reports/")
+#: The committed proof that the clock is alive and its planner works, whether the
+#: campaign ran or rested. Consumer: ``lab.freshness`` (freshness.yml's alarm).
+CLOCK_STAMP = "reports/clock.json"
 
 
 # ── dependencies (every one injectable) ────────────────────────────────────
@@ -486,6 +489,22 @@ def run_hunt(deps: Deps, now: datetime) -> tuple[dict, list[str]]:
 
 # ── publish ─────────────────────────────────────────────────────────────────
 
+def clock_stamp(deps: Deps, n: int, now: datetime, jobs: list[dict]) -> dict:
+    """What this tick proves in public: when it ran, and when the campaign step last
+    succeeded. A rest is a success (the planner looked and found nothing); a crash or
+    a red verify is not, so a broken planner cannot hide behind a nightly selftest.
+    Decisions only: a job's reason can name what else the box was doing."""
+    here = next((j["decision"] for j in jobs if j["job"] == "campaign"), None)
+    ok = (_iso(now), here) if here in ("ran", "rest") else (None, None)
+    if ok[0] is None:
+        for rec in ledger_lines(deps.lab):
+            for j in rec.get("jobs", []):
+                if j.get("job") == "campaign" and j.get("decision") in ("ran", "rest"):
+                    ok = (rec.get("started"), j["decision"])
+    return {"schema": "windowsill.clock.v1", "tick": n, "at": _iso(now),
+            "campaign": {"latest": here, "last_ok_at": ok[0], "last_ok": ok[1]}}
+
+
 def publish(deps: Deps, n: int, now: datetime, jobs: list[dict],
             campaign_ok: bool, hunt_paths: list[str]) -> dict:
     paths: list[str] = []
@@ -511,12 +530,23 @@ def publish(deps: Deps, n: int, now: datetime, jobs: list[dict],
     if deps.run(["git", "diff", "--cached", "--quiet", "--", *paths],
                 cwd=deps.repo).returncode == 0:
         return {"decision": "nothing", "detail": "nothing changed"}
+    # The stamp rides on a commit that is happening anyway; it never causes one.
+    stamp = deps.repo / CLOCK_STAMP
+    before = stamp.read_bytes() if stamp.exists() else None
+    stamp.write_text(json.dumps(clock_stamp(deps, n, now, jobs), indent=2) + "\n",
+                     encoding="utf-8")
+    paths.append(CLOCK_STAMP)
+    deps.run(["git", "add", "--", CLOCK_STAMP], cwd=deps.repo)
     names = [j["job"] for j in jobs if j["decision"] == "ran"] or ["feeds"]
     msg = f"clock: tick {n} {now.date().isoformat()} {'+'.join(names)}"
     c = deps.run(["git", "commit", "-q", "--only", "-m", msg, "--", *paths], cwd=deps.repo)
     if c.returncode != 0:
         # UNSTAGE, always — a pre-loaded index makes the next tick refuse (campaign.sh's rule).
         deps.run(["git", "reset", "-q", "--", *paths], cwd=deps.repo)
+        if before is None:
+            stamp.unlink(missing_ok=True)
+        else:
+            stamp.write_bytes(before)
         return {"decision": "failed", "detail": "commit failed; unstaged", "message": msg}
     sha = (deps.run(["git", "rev-parse", "HEAD"], cwd=deps.repo).stdout or "").strip()
     p = deps.run(_campaign_lib(deps, "push_retry"), env=_lib_env(deps), cwd=deps.repo)

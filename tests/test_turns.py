@@ -582,8 +582,10 @@ def test_the_concept_line_is_on_the_page():
     words = ["zero", "one", "two", "three", "four", "five", "six", "seven",
              "eight", "nine", "ten", "eleven", "twelve"]
     iv = publish.CADENCE["expected_interval_h"]
-    assert f'a turn scheduled every <span class="iv-word">{words[iv]}</span> hours' in html
-    assert f'on a <span class="iv-word">{words[iv]}</span>-hour schedule' in html
+    # 2026-12-27: it is how often the lab LOOKS for work. Since 12-01 a lab with
+    # nothing new rests, so a schedule of turns promised runs that did not happen.
+    assert f'It looks for new work every <span class="iv-word">{words[iv]}</span> hours' in html
+    assert "and rests when there is none" in html
     assert 'id="sowhat-boxes"' in html, (
         "the hero asserts a cadence with no element to render the quiet box")
     for stale in ("A home machine keeps a night shift.",
@@ -609,6 +611,10 @@ def test_the_concept_line_is_on_the_page():
                   # runs alone, every 6 h. The number now comes from CADENCE.
                   "a turn scheduled every three hours",
                   "on a three-hour schedule",
+                  # Retired 2026-12-27: a schedule of turns, kept through two
+                  # weeks in which a resting lab ran none.
+                  'a turn scheduled every <span',
+                  '</span>-hour schedule',
                   "on a three-hour\n"):
         assert stale not in html, f"stale concept line on the page: {stale!r}"
 

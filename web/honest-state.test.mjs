@@ -594,23 +594,46 @@ test("the schedule the page states is the producer's, and the feed rewrites it",
   assert.equal(intervalWord(1.5), "1.5", "a fractional interval must print as itself");
 });
 
-test("the declared schedule is not an overclaim against what is delivered", () => {
-  // The arithmetic that made the old 3 h false: about four turns a day against
-  // eight scheduled. Graded against the PRODUCER's declaration (the committed
-  // feed lags it by one publish). A declaration that promises much more than
-  // the last week delivered is the stale claim this file exists to catch.
+// The page's own sentences, without the comments and code that discuss old ones.
+const prose = (html) => html.replace(/<!--[\s\S]*?-->/g, " ")
+  .replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
+const promisesTurns = (html) =>
+  prose(html).match(/turns? scheduled every|\b\w+-hour schedule|\bturns? every \w+ hours/g) || [];
+
+test("a schedule of turns is only claimed while the lab delivers one", () => {
+  // Through 2026-12 this failed for three weeks: the page promised a turn every
+  // six hours, and since 12-01 a lab with nothing new to run rests. Counted over
+  // the last seven calendar days up to the newest run, so an empty day counts.
   const perDay = {};
   for (const r of FEED.reports || []) {
     const day = String(r.at || r.date || "").slice(0, 10);
-    if (!day) continue;
-    perDay[day] = (perDay[day] || 0) + (r.group_count >= 2 ? r.group_count : 1);
+    if (day) perDay[day] = (perDay[day] || 0) + (r.group_count >= 2 ? r.group_count : 1);
   }
-  const recent = Object.keys(perDay).sort().slice(-7);
-  const delivered = recent.reduce((a, d) => a + perDay[d], 0) / (recent.length || 1);
-  const scheduled = 24 / PRODUCER_IV;
-  assert.ok(delivered >= 0.75 * scheduled,
-    `the last week delivered ${delivered.toFixed(1)} turns a day against a declared ` +
-    `${scheduled} — the declared schedule overclaims; re-declare CADENCE`);
+  const newest = Date.parse(Object.keys(perDay).sort().pop());
+  let turns = 0;
+  for (let i = 0; i < 7; i++) {
+    turns += perDay[new Date(newest - i * 86400000).toISOString().slice(0, 10)] || 0;
+  }
+  const delivered = turns / 7, scheduled = 24 / PRODUCER_IV;
+  if (delivered < 0.75 * scheduled) {
+    assert.deepEqual(promisesTurns(PAGE), [],
+      `the last week delivered ${delivered.toFixed(1)} turns a day, and the page promises ${scheduled}`);
+    assert.ok(/looks for new work every \w+ hours and rests when there is none/.test(prose(PAGE)),
+      "the lab is resting and the page no longer says that it rests");
+  }
+  // The detector must still know the sentences this page has had to retire.
+  for (const old of [
+    'a turn scheduled every <span class="iv-word">six</span> hours',
+    'on a <span class="iv-word">six</span>-hour schedule',
+    "one turn every three hours",
+  ]) assert.equal(promisesTurns(old).length, 1, `no longer recognised as a promise: ${old}`);
+});
+
+test("how often the lab looks for work is how often its timer fires", () => {
+  const timer = readFileSync(new URL("../scripts/windowsill-clock.timer", import.meta.url), "utf8");
+  const hours = (timer.match(/^OnCalendar=\*-\*-\* ([\d,]+):/m) || [, ""])[1].split(",");
+  assert.equal(hours.length, 24 / PRODUCER_IV,
+    `the timer fires ${hours.length} times a day; the page says every ${PRODUCER_IV} hours`);
 });
 
 /* ── The panel is no longer `hidden`, so its fallbacks are published copy ── */

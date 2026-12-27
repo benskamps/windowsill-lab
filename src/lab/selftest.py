@@ -489,6 +489,10 @@ def last_run_date(path: Path) -> str | None:
 
 
 # ── the junit reader ────────────────────────────────────────────────────────
+#: Names a receipt will carry. ``failed`` and ``errors`` stay the full counts.
+MAX_NAMED_FAILURES = 20
+
+
 def parse_junit(text: str) -> dict:
     """pytest's junit XML → ``{passed, failed, skipped, errors, total, gpu_skipped}``.
 
@@ -519,6 +523,7 @@ def parse_junit(text: str) -> dict:
 
     counts = {"passed": 0, "failed": 0, "skipped": 0, "errors": 0, "gpu_skipped": 0}
     gpu_modules: set[str] = set()
+    red: list[str] = []
     for suite in suites:
         for case in suite.iter("testcase"):
             if case.get("classname") in GPU_TEST_MODULES:
@@ -531,12 +536,18 @@ def parse_junit(text: str) -> dict:
                     counts["gpu_skipped"] += 1
             elif case.find("error") is not None:
                 counts["errors"] += 1
+                red.append(f"{case.get('classname')}::{case.get('name')}")
             elif case.find("failure") is not None:
                 counts["failed"] += 1
+                red.append(f"{case.get('classname')}::{case.get('name')}")
             else:
                 counts["passed"] += 1
     counts["total"] = counts["passed"] + counts["failed"] + counts["skipped"] + counts["errors"]
     counts["gpu_modules_seen"] = sorted(gpu_modules)
+    # Three to four tests failed here every night from 2026-12-05 and the receipt
+    # could only say how many. Names only, never the traceback (it holds box paths).
+    if red:
+        counts["failed_tests"] = red[:MAX_NAMED_FAILURES]
     return counts
 
 

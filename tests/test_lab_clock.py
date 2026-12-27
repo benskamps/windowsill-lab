@@ -414,6 +414,38 @@ def test_the_seed_continues_the_campaign_counter(box):
     assert nxt[nxt.index("--seed") + 1] == str(clock.SEED_BASE + 346)
 
 
+def _stamp(box):
+    return json.loads((box.repo / clock.CLOCK_STAMP).read_text(encoding="utf-8"))
+
+
+def test_a_resting_day_still_commits_proof_that_the_planner_works(box):
+    deps, runner = box(now=datetime(2026, 12, 1, 21, 0, 5), next_mode="rest", hunt_mode="budget")
+    clock.tick(deps)
+    assert clock.CLOCK_STAMP in _commit_paths(runner)
+    c = _stamp(box)["campaign"]
+    assert (c["latest"], c["last_ok"]) == ("rest", "rest")
+    assert c["last_ok_at"].startswith("2026-12-01T21:00:05")
+
+
+def test_a_failing_campaign_keeps_its_last_success_in_the_stamp(box):
+    """The selftest still commits, so the stamp must not call the lab healthy."""
+    clock.tick(box(now=datetime(2026, 12, 1, 15, 0, 5), next_mode="rest", hunt_mode="budget")[0])
+    deps, runner = box(now=datetime(2026, 12, 2, 21, 0, 5), next_mode="fail", hunt_mode="budget")
+    clock.tick(deps)
+    assert clock.CLOCK_STAMP in _commit_paths(runner)
+    c = _stamp(box)["campaign"]
+    assert c["latest"] == "failed" and c["last_ok_at"].startswith("2026-12-01T15:00:05")
+
+
+def test_a_failed_commit_leaves_no_stamp_behind(box):
+    deps, runner = box()
+    real = runner._git
+    runner._git = lambda a: clock.Done(1) if a[:1] == ["commit"] else real(a)
+    rec = clock.tick(deps)
+    assert rec["publish"]["decision"] == "failed"
+    assert not (box.repo / clock.CLOCK_STAMP).exists()
+
+
 def test_a_tick_with_nothing_to_publish_makes_no_commit(box):
     deps, runner = box(next_mode="rest", hunt_mode="budget")
     rec = clock.tick(deps)
