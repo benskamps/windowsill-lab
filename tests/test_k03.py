@@ -143,6 +143,28 @@ def test_check_k03_refuses_a_tampered_chi():
     assert ok is False and "does not reproduce" in detail
 
 
+@pytest.mark.parametrize("branch", ["above", "below"])
+@pytest.mark.parametrize("missing", ["absent", "nan"])
+def test_check_k03_refuses_a_column_without_its_chi(branch, missing):
+    """A missing χ became NaN, and every comparison with NaN is false: it passed.
+    tests/test_mutation.py saw it only on a box holding a passing K03 report."""
+    report = _synthetic_report()
+    column = report[f"columns_{branch}"][2]
+    if missing == "absent":
+        del column["chi"]
+    else:
+        column["chi"] = float("nan")
+    ok, detail = checks.check_k03(report)
+    assert ok is False and "does not reproduce" in detail
+
+
+def test_check_k03_requires_the_width_it_grades_against():
+    report = _synthetic_report()
+    del report["gamma_width"]
+    ok, detail = checks.check_k03(report)
+    assert ok is False and "gamma_width" in detail
+
+
 def test_check_k03_refuses_a_tampered_branch_exponent():
     report = _synthetic_report()
     report["fit_below"]["gamma"] = 0.25            # claim Hong without the data
