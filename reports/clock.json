@@ -1,0 +1,10 @@
+{
+  "schema": "windowsill.clock.v1",
+  "tick": 446,
+  "at": "2026-12-27T21:00:56-05:00",
+  "campaign": {
+    "latest": "rest",
+    "last_ok_at": "2026-12-27T21:00:56-05:00",
+    "last_ok": "rest"
+  }
+}
